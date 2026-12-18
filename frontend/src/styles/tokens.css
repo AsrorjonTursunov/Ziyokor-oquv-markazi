@@ -1,1 +1,64 @@
-:root{--green:#174C38;--walnut:#593A2C;--gold:#C5A76B;--ivory:#F5F0E6;--dark:#171A17;--white:#fff;--display:'Literata',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif;--pad:clamp(20px,6vw,96px)}
+/* ZIYOKOR design tokens (TZ §1). Every colour, size and shadow in the app comes from here. */
+:root {
+  /* Brand colours from TZ.md */
+  --green: #174C38;
+  --walnut: #593A2C;
+  --gold: #C5A76B;
+  --ivory: #F5F0E6;
+  --dark: #171A17;
+  --white: #fff;
+
+  /* Brand tones derived from the palette */
+  --green-900: #0E3022;
+  --green-800: #123F2E;
+  --green-700: #174C38;
+  --green-600: #1F5D46;
+  --green-500: #2A7056;
+  --green-100: #E3ECE6;
+  --green-50: #F0F5F1;
+  --gold-700: #7D6431;
+  --gold-600: #A0844C;
+  --gold-200: #E9DDC3;
+  --gold-100: #F5EEDF;
+  --walnut-100: #F1E8E2;
+
+  /* Warm neutrals for the admin panel */
+  --surface: #FFFFFF;
+  --surface-muted: #FBF9F4;
+  --canvas: #F5F2EA;
+  --line: #E6DFD1;
+  --line-strong: #D2C8B4;
+  --text: #171A17;
+  --text-muted: #5C6059;
+  --text-subtle: #7F837B;
+  --text-inverse: #F5F0E6;
+
+  /* Status colours: muted, in keeping with the brand (no neon) */
+  --success: #1E6B4E;
+  --success-bg: #E2EFE8;
+  --warning: #855E12;
+  --warning-bg: #F7EDD2;
+  --danger: #A3392B;
+  --danger-bg: #F8E3DE;
+  --info: #2B5D6B;
+  --info-bg: #DEEBEE;
+
+  /* Typography */
+  --display: 'Literata', Georgia, serif;
+  --body: 'Source Sans 3', system-ui, sans-serif;
+
+  /* Shape and depth */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgb(23 26 23 / 6%);
+  --shadow: 0 1px 2px rgb(23 26 23 / 4%), 0 4px 14px rgb(23 26 23 / 5%);
+  --shadow-lg: 0 18px 48px rgb(23 26 23 / 18%);
+  --ring: 0 0 0 3px rgb(197 167 107 / 45%);
+
+  /* Layout */
+  --pad: clamp(20px, 6vw, 96px);
+  --sidebar-w: 264px;
+  --sidebar-w-collapsed: 76px;
+  --header-h: 64px;
+}

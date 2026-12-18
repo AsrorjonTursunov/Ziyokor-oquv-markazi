@@ -5,7 +5,7 @@ import { center } from '../data/content.js'
 const links = [['', 'Bosh sahifa'], ['haqida', 'Biz haqimizda'], ['kurslar', 'Kurslar'], ['oqituvchilar', 'O‘qituvchilar'], ['natijalar', 'Natijalar'], ['aloqa', 'Aloqa']]
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
-  return <>
+  return <div className="site">
     <header className="nav">
       <a className="logo" href="/">ZIYOKOR</a>
       <button className="burger" aria-label="Menyu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
@@ -19,5 +19,5 @@ export default function PublicLayout() {
       <p>{center.address || 'Manzil tez orada qo‘shiladi.'}</p>
       {center.phone && <a href={'tel:' + center.phone}>{center.phone}</a>}
     </footer>
-  </>
+  </div>
 }

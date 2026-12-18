@@ -9,6 +9,7 @@ import { createRateLimiters } from './middleware/rateLimits.js'
 import { csrfProtection } from './middleware/csrf.js'
 import { requestId, requestLogger } from './middleware/requestContext.js'
 import { errorHandler, notFoundApi } from './middleware/errorHandler.js'
+import { AppError } from './utils/AppError.js'
 import { createClock } from './utils/clock.js'
 import { createLogger } from './utils/logger.js'
 
@@ -51,8 +52,10 @@ function serveFrontend(app, dist, log) {
   // Hashed file names: safe to cache for a year.
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', index: false, fallthrough: false }))
   app.use(express.static(dist, { index: false, maxAge: '1h' }))
-  // Client-side routes (/, /admin/...) all load the single-page app.
-  app.get(/^\/(?!api(?:\/|$)).*/, (req, res) => {
+  // Client-side routes (/, /admin/...) all load the single-page app. A missing file
+  // (anything with an extension, e.g. /bino.jpg) gets a real 404 instead of HTML.
+  app.get(/^\/(?!api(?:\/|$)).*/, (req, res, next) => {
+    if (path.extname(req.path)) return next(new AppError(404, 'Topilmadi.', { code: 'NOT_FOUND' }))
     res.set('Cache-Control', 'no-cache')
     res.sendFile(index)
   })
