@@ -107,3 +107,37 @@ export function newRequestKey() {
   const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16))
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
+
+export const reportsApi = {
+  get: (report, params, config) => data(http.get(`/admin/reports/${report}`, { params: clean(params), ...config })),
+  /** Downloads the report as PDF or Excel under the file name the server gives. */
+  async download(report, params, format) {
+    try {
+      const res = await http.get(`/admin/reports/${report}/export`, {
+        params: { ...clean(params), format },
+        responseType: 'blob',
+        timeout: 60000,
+      })
+      const name = /filename="([^"]+)"/.exec(res.headers['content-disposition'] ?? '')?.[1] ?? `ziyokor-hisobot.${format}`
+      const url = URL.createObjectURL(res.data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = name
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      return name
+    } catch (error) {
+      // Error responses arrive as a Blob too: turn them back into the usual JSON.
+      if (error.response?.data instanceof Blob) {
+        try {
+          error.response.data = JSON.parse(await error.response.data.text())
+        } catch {
+          // keep the generic message
+        }
+      }
+      throw error
+    }
+  },
+}

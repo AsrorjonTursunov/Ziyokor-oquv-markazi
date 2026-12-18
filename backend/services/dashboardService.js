@@ -14,7 +14,7 @@ const BALANCES_CTE = `
     FROM charged c LEFT JOIN paid p ON p.student_id = c.student_id
   )`
 
-export function createDashboardService({ db, clock, billing }) {
+export function createDashboardService({ db, clock, billing, reports }) {
   const statements = {
     students: db.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'active'), 0) AS active FROM students"),
     teachers: db.prepare("SELECT COUNT(*) FROM teachers WHERE status = 'active'").pluck(),
@@ -124,7 +124,7 @@ export function createDashboardService({ db, clock, billing }) {
     summary() {
       // This month's charges must exist before debt is computed.
       billing.ensureSynced()
-      return compute()
+      return { ...compute(), charts: reports.charts() }
     },
   }
 }

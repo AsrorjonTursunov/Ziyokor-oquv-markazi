@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Banknote, BellOff, CalendarDays, ChartColumn, CheckCheck, Clock, GraduationCap,
+  Banknote, BellOff, CalendarDays, CheckCheck, Clock, GraduationCap,
   HandCoins, Inbox, MapPin, Presentation, RefreshCw, UserCheck, UsersRound,
 } from 'lucide-react'
 import { dashboardApi, notificationsApi } from '../../services/adminApi.js'
@@ -9,6 +9,7 @@ import { useApi } from '../../hooks/useApi.js'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
+import { DashboardCharts } from '../../components/admin/DashboardCharts.jsx'
 import {
   Badge, Button, Card, DataTable, EmptyState, ErrorState, Money, PageHeader, Skeleton, StatCard,
 } from '../../components/ui/index.js'
@@ -17,9 +18,6 @@ import { APPLICATION_STATUS, NOTIFICATION_TYPE, PAYMENT_METHOD } from '../../uti
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const BREADCRUMBS = [{ label: 'Boshqaruv', to: '/admin/dashboard' }, { label: 'Dashboard' }]
-
-// TZ §6 charts. They are built together with the reports module.
-const CHARTS = ['Oylik daromad', 'O‘quvchilar soni o‘zgarishi', 'Davomat statistikasi', 'Kurslar bo‘yicha o‘quvchilar']
 
 function ListSkeleton({ rows = 3 }) {
   return (
@@ -99,20 +97,9 @@ export default function Dashboard() {
         <StatCard loading={loading} icon={Inbox} tone="gold" label="Yangi arizalar" value={formatNumber(stats?.newApplications)} hint="ko‘rib chiqilmagan" />
       </section>
 
-      <Card
-        title="Statistik grafiklar"
-        description="Grafiklar hisobotlar moduli bilan birga qo‘shiladi va shu ma’lumotlardan chiziladi."
-        actions={<Badge tone="neutral">6-bosqich</Badge>}
-      >
-        <ul className="dash-charts">
-          {CHARTS.map((title) => (
-            <li key={title}>
-              <ChartColumn size={20} aria-hidden="true" />
-              <span>{title}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <section className="dash-charts" aria-label="Statistik grafiklar">
+        <DashboardCharts charts={data?.charts} loading={loading} />
+      </section>
 
       <div className="dash-grid">
         <div className="dash-col">

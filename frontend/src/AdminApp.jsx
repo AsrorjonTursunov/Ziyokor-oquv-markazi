@@ -8,10 +8,8 @@ import { ConfirmProvider } from './context/ConfirmContext.jsx'
 import AdminLayout from './layouts/AdminLayout.jsx'
 import ProtectedRoute from './components/admin/ProtectedRoute.jsx'
 import PageLoader from './components/ui/PageLoader.jsx'
-import { ADMIN_NAV } from './layouts/adminNav.js'
 import Login from './pages/admin/Login.jsx'
 import Dashboard from './pages/admin/Dashboard.jsx'
-import ModulePending from './pages/admin/ModulePending.jsx'
 import Courses from './pages/admin/Courses.jsx'
 import Teachers from './pages/admin/Teachers.jsx'
 import TeacherProfile from './pages/admin/TeacherProfile.jsx'
@@ -22,6 +20,7 @@ import StudentProfile from './pages/admin/StudentProfile.jsx'
 import Applications from './pages/admin/Applications.jsx'
 import Attendance from './pages/admin/Attendance.jsx'
 import Payments from './pages/admin/Payments.jsx'
+import Reports from './pages/admin/Reports.jsx'
 import Results from './pages/admin/Results.jsx'
 import Notifications from './pages/admin/Notifications.jsx'
 import Settings from './pages/admin/Settings.jsx'
@@ -30,8 +29,6 @@ import AdminNotFound from './pages/admin/AdminNotFound.jsx'
 // Design-system gallery: development only. In a production build
 // import.meta.env.DEV is false, so this import and its file are dropped.
 const DesignSystem = import.meta.env.DEV ? lazy(() => import('./pages/admin/DesignSystem.jsx')) : null
-
-const pending = ADMIN_NAV.filter((item) => item.phase)
 
 /** The admin panel: a separate, protected, multi-page application (TZ §5). */
 export default function AdminApp() {
@@ -50,9 +47,6 @@ export default function AdminApp() {
             >
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
-              {pending.map((item) => (
-                <Route key={item.path} path={item.path.replace('/admin/', '')} element={<ModulePending item={item} />} />
-              ))}
               <Route path="students" element={<Students />} />
               <Route path="students/:id" element={<StudentProfile />} />
               <Route path="teachers" element={<Teachers />} />
@@ -64,6 +58,7 @@ export default function AdminApp() {
               <Route path="attendance" element={<Attendance />} />
               <Route path="payments" element={<Payments />} />
               <Route path="results" element={<Results />} />
+              <Route path="reports" element={<Reports />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="settings" element={<Settings />} />
               {DesignSystem && (

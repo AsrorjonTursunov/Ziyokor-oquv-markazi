@@ -4,8 +4,7 @@ import {
 } from 'lucide-react'
 
 /**
- * Admin sidebar, in the order given by TZ §5. `phase` marks modules that are
- * scheduled for a later development phase and not built yet.
+ * Admin sidebar, in the order given by TZ §5.
  */
 export const ADMIN_NAV = [
   { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -17,7 +16,7 @@ export const ADMIN_NAV = [
   { path: '/admin/payments', label: 'To‘lovlar', icon: Wallet },
   { path: '/admin/applications', label: 'Arizalar', icon: Inbox },
   { path: '/admin/results', label: 'Imtihon natijalari', icon: Award },
-  { path: '/admin/reports', label: 'Hisobotlar', icon: ChartColumn, phase: 6, summary: 'Kunlik, oylik va yillik tushum, davomat, qarzdorlik, kurslar va o‘qituvchilar bo‘yicha hisobotlar; PDF va Excel eksport.' },
+  { path: '/admin/reports', label: 'Hisobotlar', icon: ChartColumn },
   { path: '/admin/notifications', label: 'Bildirishnomalar', icon: Bell },
   { path: '/admin/settings', label: 'Sozlamalar', icon: Settings },
 ]

@@ -139,6 +139,17 @@ export function Tabs({ tabs, value, onChange, label }) {
     onChange(tab.value)
     refs.current[tab.value]?.focus()
   }
+  // On narrow screens the tab row scrolls sideways: keep the selected tab in view
+  // (scrolling only the row, never the page).
+  useEffect(() => {
+    const el = refs.current[value]
+    const list = el?.parentElement
+    if (!list || list.scrollWidth <= list.clientWidth) return
+    const box = list.getBoundingClientRect()
+    const tab = el.getBoundingClientRect()
+    if (tab.left < box.left) list.scrollLeft -= box.left - tab.left + 16
+    else if (tab.right > box.right) list.scrollLeft += tab.right - box.right + 16
+  }, [value])
   return (
     <div className="ui-tabs" role="tablist" aria-label={label}>
       {tabs.map((tab, index) => (

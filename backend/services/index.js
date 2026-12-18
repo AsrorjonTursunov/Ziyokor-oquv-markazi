@@ -2,6 +2,7 @@ import { createAuthService } from './authService.js'
 import { createNotificationService } from './notificationService.js'
 import { createApplicationService } from './applicationService.js'
 import { createDashboardService } from './dashboardService.js'
+import { createReportService } from './reportService.js'
 import { createSearchService } from './searchService.js'
 import { createBillingService } from './billingService.js'
 import { createEnrollmentService } from './enrollmentService.js'
@@ -28,13 +29,15 @@ export function createServices({ db, config, clock, log }) {
   const teachers = createTeacherService({ db, uploads })
   const results = createResultService({ db, clock })
   const testimonials = createTestimonialService({ db })
+  const reports = createReportService({ db, clock, billing })
   return {
     auth: createAuthService({ db, config }),
     notifications,
     billing,
     enrollments,
     applications: createApplicationService({ db, notifications }),
-    dashboard: createDashboardService({ db, clock, billing }),
+    dashboard: createDashboardService({ db, clock, billing, reports }),
+    reports,
     search: createSearchService({ db }),
     courses: createCourseService({ db }),
     teachers,
