@@ -9,10 +9,10 @@ import {
  */
 export const ADMIN_NAV = [
   { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/admin/students', label: 'O‘quvchilar', icon: GraduationCap, phase: 3, summary: 'O‘quvchilarni qo‘shish, tahrirlash, qidirish, guruh va kursga biriktirish, har bir o‘quvchining profili, davomat va to‘lov tarixi.' },
-  { path: '/admin/teachers', label: 'O‘qituvchilar', icon: Presentation, phase: 3, summary: 'O‘qituvchilar ro‘yxati, mutaxassisligi, biriktirilgan guruhlar va o‘quvchilar soni, o‘qituvchi profili.' },
-  { path: '/admin/courses', label: 'Kurslar', icon: BookOpen, phase: 3, summary: 'Kurslarni yaratish va tahrirlash: nomi, tavsifi, oylik narxi, davomiyligi, holati va guruhlari.' },
-  { path: '/admin/groups', label: 'Guruhlar', icon: UsersRound, phase: 3, summary: 'Guruhlar, o‘qituvchi tayinlash, dars kunlari va vaqti, o‘quvchilarni biriktirish va chiqarish.' },
+  { path: '/admin/students', label: 'O‘quvchilar', icon: GraduationCap },
+  { path: '/admin/teachers', label: 'O‘qituvchilar', icon: Presentation },
+  { path: '/admin/courses', label: 'Kurslar', icon: BookOpen },
+  { path: '/admin/groups', label: 'Guruhlar', icon: UsersRound },
   { path: '/admin/attendance', label: 'Davomat', icon: CalendarCheck, phase: 4, summary: 'Sana va guruh bo‘yicha davomat: keldi, kelmadi, kechikdi; davomat tarixi va oylik hisobot.' },
   { path: '/admin/payments', label: 'To‘lovlar', icon: Wallet, phase: 4, summary: 'To‘lov qabul qilish, qisman to‘lovlar, oylik to‘lov jadvali, qarzdorlar ro‘yxati, kunlik va oylik tushum.' },
   { path: '/admin/applications', label: 'Arizalar', icon: Inbox, phase: 4, summary: 'Saytdan kelgan arizalar: yangi, ko‘rib chiqilayotgan, qabul qilingan va rad etilganlar; arizadan o‘quvchi yaratish.' },

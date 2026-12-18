@@ -12,6 +12,13 @@ import { ADMIN_NAV } from './layouts/adminNav.js'
 import Login from './pages/admin/Login.jsx'
 import Dashboard from './pages/admin/Dashboard.jsx'
 import ModulePending from './pages/admin/ModulePending.jsx'
+import Courses from './pages/admin/Courses.jsx'
+import Teachers from './pages/admin/Teachers.jsx'
+import TeacherProfile from './pages/admin/TeacherProfile.jsx'
+import Groups from './pages/admin/Groups.jsx'
+import GroupDetail from './pages/admin/GroupDetail.jsx'
+import Students from './pages/admin/Students.jsx'
+import StudentProfile from './pages/admin/StudentProfile.jsx'
 import AdminNotFound from './pages/admin/AdminNotFound.jsx'
 
 // Design-system gallery: development only. In a production build
@@ -19,7 +26,6 @@ import AdminNotFound from './pages/admin/AdminNotFound.jsx'
 const DesignSystem = import.meta.env.DEV ? lazy(() => import('./pages/admin/DesignSystem.jsx')) : null
 
 const pending = ADMIN_NAV.filter((item) => item.phase)
-const byPath = (path) => ADMIN_NAV.find((item) => item.path === path)
 
 /** The admin panel: a separate, protected, multi-page application (TZ §5). */
 export default function AdminApp() {
@@ -41,9 +47,13 @@ export default function AdminApp() {
               {pending.map((item) => (
                 <Route key={item.path} path={item.path.replace('/admin/', '')} element={<ModulePending item={item} />} />
               ))}
-              {/* Profile pages linked from global search (built with their modules). */}
-              <Route path="students/:id" element={<ModulePending item={byPath('/admin/students')} />} />
-              <Route path="teachers/:id" element={<ModulePending item={byPath('/admin/teachers')} />} />
+              <Route path="students" element={<Students />} />
+              <Route path="students/:id" element={<StudentProfile />} />
+              <Route path="teachers" element={<Teachers />} />
+              <Route path="teachers/:id" element={<TeacherProfile />} />
+              <Route path="courses" element={<Courses />} />
+              <Route path="groups" element={<Groups />} />
+              <Route path="groups/:id" element={<GroupDetail />} />
               {DesignSystem && (
                 <Route
                   path="design-system"

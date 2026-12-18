@@ -2,15 +2,21 @@ import { Router } from 'express'
 import dashboardRoutes from './dashboard.js'
 import notificationRoutes from './notifications.js'
 import searchRoutes from './search.js'
+import { courseRoutes, enrollmentRoutes, groupRoutes, studentRoutes, teacherRoutes } from './academics.js'
 
 /**
  * Everything under /api/admin requires an authenticated admin (enforced in
- * routes/index.js). Each module gets its own router file here.
+ * routes/index.js). Each module gets its own router.
  */
 export default function adminRoutes(deps) {
   const router = Router()
   router.use('/dashboard', dashboardRoutes(deps))
   router.use('/notifications', notificationRoutes(deps))
   router.use('/search', searchRoutes(deps))
+  router.use('/courses', courseRoutes(deps))
+  router.use('/teachers', teacherRoutes(deps))
+  router.use('/groups', groupRoutes(deps))
+  router.use('/enrollments', enrollmentRoutes(deps))
+  router.use('/students', studentRoutes(deps))
   return router
 }

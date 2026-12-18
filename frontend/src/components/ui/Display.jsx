@@ -7,6 +7,13 @@ export function Badge({ tone = 'neutral', children }) {
   return <span className={`ui-badge ui-badge--${tone}`}>{children}</span>
 }
 
+/** Badge for a status value using a label map: { value: { label, tone } }. */
+export function StatusBadge({ map, value }) {
+  const entry = map[value]
+  if (!entry) return null
+  return <Badge tone={entry.tone}>{entry.label}</Badge>
+}
+
 /** Content panel with optional title and header actions. */
 export function Card({ title, description, actions, children, className = '', padded = true, as: Tag = 'section' }) {
   return (

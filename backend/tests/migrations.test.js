@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import Database from 'better-sqlite3'
 import { openDatabase } from '../database/db.js'
-import { runMigrations } from '../database/migrate.js'
+import { listMigrations, runMigrations } from '../database/migrate.js'
 
 const TZ_TABLES = [
   'admins', 'students', 'teachers', 'courses', 'groups', 'group_students', 'attendance',
@@ -17,7 +17,9 @@ const tables = (db) =>
 
 test('fresh database gets every table required by TZ §18, and re-running is a no-op', () => {
   const db = openDatabase(':memory:')
-  assert.deepEqual(runMigrations(db).map((m) => m.version), [1, 2])
+  // Every migration file runs once, in order.
+  assert.deepEqual(runMigrations(db).map((m) => m.version), listMigrations().map((m) => m.version))
+  assert.ok(tables(db).includes('app_state'))
   for (const table of TZ_TABLES) assert.ok(tables(db).includes(table), `missing table ${table}`)
   assert.equal(runMigrations(db).length, 0)
   assert.equal(db.pragma('foreign_keys', { simple: true }), 1)

@@ -127,7 +127,7 @@ export default function Dashboard() {
                     <Clock size={15} aria-hidden="true" /> {lesson.startTime}–{lesson.endTime}
                   </span>
                   <span className="dash-lessons__main">
-                    <strong>{lesson.name}</strong>
+                    <Link className="dash-link" to={`/admin/groups/${lesson.id}`}>{lesson.name}</Link>
                     <small>
                       {lesson.courseName}
                       {lesson.teacherName ? ` · ${lesson.teacherName}` : ' · o‘qituvchi tayinlanmagan'}
@@ -207,7 +207,7 @@ export default function Dashboard() {
               {data.recentPayments.map((p) => (
                 <li key={p.id}>
                   <span>
-                    <strong>{p.studentName}</strong>
+                    <Link className="dash-link" to={`/admin/students/${p.studentId}`}>{p.studentName}</Link>
                     <small>
                       {PAYMENT_METHOD[p.method]} · {formatDate(p.paidDate, { withYear: false })}
                     </small>
@@ -229,7 +229,7 @@ export default function Dashboard() {
               {data.debtors.map((d) => (
                 <li key={d.id}>
                   <span>
-                    <strong>{d.fullName}</strong>
+                    <Link className="dash-link" to={`/admin/students/${d.id}`}>{d.fullName}</Link>
                     <small>{d.phone}</small>
                   </span>
                   <span className="dash-money__amount dash-money__amount--debt">{formatMoney(d.debt)}</span>

@@ -21,6 +21,18 @@ export function createClock(timeZone, now = () => new Date()) {
   }
 }
 
+/** '2026-12' → '2027-01' */
+export function nextPeriod(period) {
+  const [year, month] = period.split('-').map(Number)
+  return month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`
+}
+
+/** '2026-01' → '2025-12' */
+export function previousPeriod(period) {
+  const [year, month] = period.split('-').map(Number)
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`
+}
+
 /** First and last calendar day of a 'YYYY-MM' period, as 'YYYY-MM-DD' strings. */
 export function periodBounds(period) {
   const [year, month] = period.split('-').map(Number)

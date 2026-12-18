@@ -67,3 +67,39 @@ export function initials(name = '') {
   const words = name.trim().split(/\s+/).filter(Boolean)
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2)).toUpperCase()
 }
+
+const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** Today in the centre's time zone, 'YYYY-MM-DD' (default value for date fields). */
+export const todayIso = () => dayFormat.format(new Date())
+
+const SHORT_DAYS = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
+
+/** [1, 3, 5], '14:00', '15:30' → "Du, Ch, Ju · 14:00–15:30" */
+export function formatSchedule(lessonDays = [], startTime, endTime) {
+  const days = lessonDays.map((d) => SHORT_DAYS[d - 1]).join(', ')
+  return startTime ? `${days} · ${startTime}–${endTime}` : days
+}
+
+/** '2026-12' → "Dekabr 2026" */
+export function formatPeriod(period) {
+  if (!period) return '—'
+  const [y, m] = period.split('-').map(Number)
+  return `${capitalize(MONTHS[m - 1])} ${y}`
+}
+
+/** Discount as text: "10%" or "50 000 so‘m"; '' when there is none. */
+export function formatDiscount(type, value) {
+  if (type === 'percent') return `${value}%`
+  if (type === 'amount') return formatMoney(value)
+  return ''
+}
+
+/** Monthly amount after discount; mirrors the backend rule. */
+export function discountedFee(fee, type, value) {
+  const amount = Number(fee) || 0
+  const v = Number(value) || 0
+  if (type === 'percent') return amount - Math.floor((amount * Math.min(v, 100) + 50) / 100)
+  if (type === 'amount') return amount - Math.min(v, amount)
+  return amount
+}
