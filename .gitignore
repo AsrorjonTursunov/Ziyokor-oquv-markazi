@@ -1,0 +1,64 @@
+# ── Dependencies ────────────────────────────────────────────
+node_modules/
+
+# ── Build output ────────────────────────────────────────────
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# ── Environment files & secrets ─────────────────────────────
+# Real environment files are never committed. Only the documented
+# templates (*.env.example) are tracked.
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# ── Databases (contain personal and financial data) ─────────
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+backend/data/
+
+# ── Backups & exports ───────────────────────────────────────
+backups/
+*.bak
+*.backup
+*.dump
+
+# ── Uploaded files (logos, photos added via the admin panel) ─
+backend/uploads/
+
+# ── Logs ────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+pm2*.json.log
+
+# ── Editors & OS ────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Local Claude Code settings ──────────────────────────────
+.claude/settings.local.json
