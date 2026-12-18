@@ -189,14 +189,29 @@ export function InfoList({ items, columns = 2 }) {
   )
 }
 
+/**
+ * An amount in so‘m. The digits never split; in a narrow statistic card the
+ * currency may move to the next line instead of the amount being cut off.
+ */
+export function Money({ value }) {
+  return (
+    <span className="ui-money">
+      <span className="nowrap">{formatNumber(value)}</span> so‘m
+    </span>
+  )
+}
+
 /** Money with debt / prepayment colouring. A positive balance is debt. */
 export function Balance({ value }) {
-  if (!value) return <span className="ui-amount">0&nbsp;so‘m</span>
   const debt = value > 0
+  const tone = !value ? '' : debt ? ' ui-amount--debt' : ' ui-amount--credit'
   return (
-    <span className={`ui-amount ${debt ? 'ui-amount--debt' : 'ui-amount--credit'}`}>
-      {debt ? '' : '+'}
-      {formatNumber(Math.abs(value))}&nbsp;so‘m
+    <span className={`ui-amount${tone}`}>
+      <span className="nowrap">
+        {value < 0 ? '+' : ''}
+        {formatNumber(Math.abs(value || 0))}
+      </span>{' '}
+      so‘m
     </span>
   )
 }

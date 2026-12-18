@@ -4,8 +4,7 @@
 import { useState } from 'react'
 import { Banknote, GraduationCap, HandCoins, Inbox, Pencil, Plus, Search, Trash2, User } from 'lucide-react'
 import {
-  Alert, Badge, Button, Card, DataTable, EmptyState, ErrorState, Field, Input, Modal,
-  PageHeader, Pagination, PasswordInput, Select, Skeleton, StatCard, Textarea,
+  Alert, Badge, Button, Card, DataTable, EmptyState, ErrorState, Field, Input, Modal, Money, PageHeader, Pagination, PasswordInput, Select, Skeleton, StatCard, Textarea,
 } from '../../components/ui/index.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { useConfirm } from '../../context/ConfirmContext.jsx'
@@ -105,8 +104,8 @@ export default function DesignSystem() {
 
       <section className="dash-stats">
         <StatCard icon={GraduationCap} label="Yashil karta" value="128" hint="izoh matni" />
-        <StatCard icon={Banknote} tone="gold" label="Oltin karta" value={formatMoney(12500000)} hint="izoh matni" />
-        <StatCard icon={HandCoins} tone="walnut" label="Yong‘oq karta" value={formatMoney(750000)} hint="izoh matni" />
+        <StatCard icon={Banknote} tone="gold" label="Oltin karta" value={<Money value={12500000} />} hint="izoh matni" />
+        <StatCard icon={HandCoins} tone="walnut" label="Yong‘oq karta" value={<Money value={750000} />} hint="izoh matni" />
         <StatCard icon={Inbox} label="Yuklanmoqda" loading />
       </section>
 

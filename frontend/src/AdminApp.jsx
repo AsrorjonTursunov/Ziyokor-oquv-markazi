@@ -19,6 +19,9 @@ import Groups from './pages/admin/Groups.jsx'
 import GroupDetail from './pages/admin/GroupDetail.jsx'
 import Students from './pages/admin/Students.jsx'
 import StudentProfile from './pages/admin/StudentProfile.jsx'
+import Applications from './pages/admin/Applications.jsx'
+import Attendance from './pages/admin/Attendance.jsx'
+import Payments from './pages/admin/Payments.jsx'
 import AdminNotFound from './pages/admin/AdminNotFound.jsx'
 
 // Design-system gallery: development only. In a production build
@@ -54,6 +57,9 @@ export default function AdminApp() {
               <Route path="courses" element={<Courses />} />
               <Route path="groups" element={<Groups />} />
               <Route path="groups/:id" element={<GroupDetail />} />
+              <Route path="applications" element={<Applications />} />
+              <Route path="attendance" element={<Attendance />} />
+              <Route path="payments" element={<Payments />} />
               {DesignSystem && (
                 <Route
                   path="design-system"

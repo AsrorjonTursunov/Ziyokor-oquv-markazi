@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  Award, Banknote, CalendarCheck, CalendarDays, LogOut, Pencil, Phone, Power, SlidersHorizontal, Trash2, UserPlus, UsersRound, Wallet,
+  Award, Ban, Banknote, CalendarCheck, CalendarDays, HandCoins, LogOut, Pencil, Phone, Power, SlidersHorizontal, Trash2, UserPlus, UsersRound, Wallet,
 } from 'lucide-react'
 import { studentsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'
@@ -10,10 +10,11 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { useConfirm } from '../../context/ConfirmContext.jsx'
 import {
-  Balance, Button, Card, DataTable, EmptyState, ErrorState, InfoList, PageHeader, Skeleton, StatCard, StatusBadge, TabPanel, Tabs,
+  Balance, Button, Card, DataTable, EmptyState, ErrorState, InfoList, Money, PageHeader, Skeleton, StatCard, StatusBadge, TabPanel, Tabs,
 } from '../../components/ui/index.js'
 import StudentFormModal from '../../components/admin/forms/StudentFormModal.jsx'
 import { EnrollModal, EnrollmentTermsModal, LeaveGroupModal } from '../../components/admin/forms/EnrollmentModals.jsx'
+import { CancelPaymentModal, PaymentFormModal } from '../../components/admin/forms/PaymentModals.jsx'
 import { formatDate, formatDiscount, formatMoney, formatPeriod, formatSchedule } from '../../utils/format.js'
 import { ACTIVE_STATUS, ATTENDANCE_STATUS, CHARGE_STATE, GROUP_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from '../../utils/labels.js'
 import { studentDeleteMessage } from '../../utils/messages.js'
@@ -122,7 +123,10 @@ export default function StudentProfile() {
         }
         actions={
           <>
-            <Button icon={UserPlus} onClick={() => setModal({ type: 'enroll' })} disabled={inactive} title={inactive ? 'Nofaol o‘quvchi' : undefined}>
+            <Button icon={HandCoins} onClick={() => setModal({ type: 'pay' })}>
+              To‘lov qabul qilish
+            </Button>
+            <Button variant="secondary" icon={UserPlus} onClick={() => setModal({ type: 'enroll' })} disabled={inactive} title={inactive ? 'Nofaol o‘quvchi' : undefined}>
               Guruhga qo‘shish
             </Button>
             <Button variant="secondary" icon={Pencil} onClick={() => setModal({ type: 'edit' })}>
@@ -144,7 +148,7 @@ export default function StudentProfile() {
           value={<Balance value={finance.balance} />}
           hint={finance.balance < 0 ? 'oldindan to‘langan' : finance.balance === 0 ? 'qarzi yo‘q' : 'to‘lanishi kerak'}
         />
-        <StatCard icon={Banknote} tone="gold" label="Oylik to‘lov" value={formatMoney(monthly)} hint={`${active.length} ta guruh bo‘yicha`} />
+        <StatCard icon={Banknote} tone="gold" label="Oylik to‘lov" value={<Money value={monthly} />} hint={`${active.length} ta guruh bo‘yicha`} />
         <StatCard
           icon={CalendarCheck}
           label="Davomat"
@@ -269,13 +273,24 @@ export default function StudentProfile() {
             <DataTable
               caption="To‘lovlar tarixi"
               rows={student.payments}
-              empty={<EmptyState compact icon={Wallet} title="Hali to‘lov qabul qilinmagan" description="To‘lovlar “To‘lovlar” bo‘limida qabul qilinadi." />}
+              empty={<EmptyState compact icon={Wallet} title="Hali to‘lov qabul qilinmagan" description="Qabul qilingan to‘lovlar shu yerda ko‘rinadi." action={<Button size="sm" icon={HandCoins} onClick={() => setModal({ type: 'pay' })}>To‘lov qabul qilish</Button>} />}
               columns={[
                 { key: 'paidDate', header: 'Sana', primary: true, render: (p) => formatDate(p.paidDate) },
                 { key: 'amount', header: 'Summa', align: 'right', render: (p) => <span className={`ui-amount${p.status === 'cancelled' ? ' is-struck' : ''}`}>{formatMoney(p.amount)}</span> },
                 { key: 'method', header: 'Usul', render: (p) => PAYMENT_METHOD[p.method] },
                 { key: 'note', header: 'Izoh', render: (p) => p.note || (p.cancelReason ? `Bekor qilindi: ${p.cancelReason}` : '—') },
                 { key: 'status', header: 'Holat', render: (p) => <StatusBadge map={PAYMENT_STATUS} value={p.status} /> },
+                {
+                  key: 'actions',
+                  header: 'Amallar',
+                  align: 'right',
+                  render: (p) =>
+                    p.status === 'completed' && (
+                      <span className="ui-row-actions">
+                        <Button variant="ghost" size="sm" icon={Ban} aria-label={`${formatMoney(p.amount)}, ${formatDate(p.paidDate)}: bekor qilish`} title="Bekor qilish" onClick={() => setModal({ type: 'cancel', payment: p })} />
+                      </span>
+                    ),
+                },
               ]}
             />
           </TabPanel>
@@ -340,6 +355,17 @@ export default function StudentProfile() {
       </Card>
 
       {modal?.type === 'edit' && <StudentFormModal student={student} onClose={close} onSaved={saved} />}
+      {modal?.type === 'pay' && (
+        <PaymentFormModal
+          student={{ id: student.id, fullName: student.fullName, phone: student.phone, balance: finance.balance }}
+          onClose={close}
+          onSaved={() => {
+            saved()
+            setTab('payments')
+          }}
+        />
+      )}
+      {modal?.type === 'cancel' && <CancelPaymentModal payment={modal.payment} studentName={student.fullName} onClose={close} onSaved={saved} />}
       {modal?.type === 'enroll' && (
         <EnrollModal student={student} excludeGroupIds={active.map((e) => e.groupId)} onClose={close} onSaved={saved} />
       )}

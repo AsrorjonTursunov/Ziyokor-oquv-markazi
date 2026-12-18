@@ -60,7 +60,7 @@ export function createStudentService({ db, billing, enrollments, notifications }
       db.prepare(`SELECT s.*, ${balanceOf('s.id')} AS balance, ${CURRENT_GROUPS} AS groups_json
         FROM students s ${FILTER} ORDER BY ${SORTS[sort]} LIMIT @limit OFFSET @offset`),
     count: db.prepare(`SELECT COUNT(*) FROM students s ${FILTER}`).pluck(),
-    options: db.prepare(`SELECT s.id, s.full_name, s.phone, s.status FROM students s
+    options: db.prepare(`SELECT s.id, s.full_name, s.phone, s.status, ${balanceOf('s.id')} AS balance FROM students s
       WHERE (@q = '' OR s.full_name LIKE @like ESCAPE '\\' OR ${phoneMatches('s.phone')})
         AND (@status IS NULL OR s.status = @status)
         AND (@excludeGroupId IS NULL OR NOT EXISTS (SELECT 1 FROM group_students gs
@@ -221,7 +221,7 @@ export function createStudentService({ db, billing, enrollments, notifications }
     options: (query) =>
       statements.options
         .all({ ...searchParams(query.q), status: query.status ?? null, excludeGroupId: query.excludeGroupId ?? null })
-        .map((s) => ({ id: s.id, fullName: s.full_name, phone: s.phone, status: s.status })),
+        .map((s) => ({ id: s.id, fullName: s.full_name, phone: s.phone, status: s.status, balance: s.balance })),
 
     get,
 

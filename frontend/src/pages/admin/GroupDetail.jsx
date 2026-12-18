@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Banknote, CalendarClock, LogOut, Pencil, SlidersHorizontal, Trash2, UserPlus, UsersRound } from 'lucide-react'
+import { Banknote, CalendarCheck, CalendarClock, LogOut, Pencil, SlidersHorizontal, Trash2, UserPlus, UsersRound } from 'lucide-react'
 import { groupsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'
 import { useApi } from '../../hooks/useApi.js'
@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { useConfirm } from '../../context/ConfirmContext.jsx'
 import {
-  Balance, Button, Card, DataTable, EmptyState, ErrorState, InfoList, PageHeader, Skeleton, StatCard, StatusBadge,
+  Balance, Button, Card, DataTable, EmptyState, ErrorState, InfoList, Money, PageHeader, Skeleton, StatCard, StatusBadge,
 } from '../../components/ui/index.js'
 import GroupFormModal from '../../components/admin/forms/GroupFormModal.jsx'
 import { EnrollModal, EnrollmentTermsModal, LeaveGroupModal } from '../../components/admin/forms/EnrollmentModals.jsx'
@@ -100,6 +100,9 @@ export default function GroupDetail() {
             >
               O‘quvchi qo‘shish
             </Button>
+            <Button as={Link} variant="secondary" icon={CalendarCheck} to={`/admin/attendance?groupId=${group.id}`}>
+              Davomat
+            </Button>
             <Button variant="secondary" icon={Pencil} onClick={() => setModal({ type: 'edit' })}>
               Tahrirlash
             </Button>
@@ -113,8 +116,8 @@ export default function GroupDetail() {
       <section className="page-stats" aria-label="Ko‘rsatkichlar">
         <StatCard icon={UsersRound} label="O‘quvchilar" value={`${group.members.length}${group.capacity ? ` / ${group.capacity}` : ''}`} hint={full ? 'guruh to‘lgan' : group.capacity ? `${group.capacity - group.members.length} ta bo‘sh o‘rin` : 'sig‘im cheklanmagan'} />
         <StatCard icon={CalendarClock} label="Dars vaqti" value={`${group.startTime}–${group.endTime}`} hint={formatSchedule(group.lessonDays)} />
-        <StatCard icon={Banknote} tone="gold" label="Oylik tushum (reja)" value={formatMoney(monthlyTotal)} hint="chegirmalar hisobga olingan" />
-        <StatCard icon={Banknote} tone="walnut" label="Qarzdorlik" value={formatMoney(debt)} hint="guruh o‘quvchilarining umumiy qarzi" />
+        <StatCard icon={Banknote} tone="gold" label="Oylik tushum (reja)" value={<Money value={monthlyTotal} />} hint="chegirmalar hisobga olingan" />
+        <StatCard icon={Banknote} tone="walnut" label="Qarzdorlik" value={<Money value={debt} />} hint="guruh o‘quvchilarining umumiy qarzi" />
       </section>
 
       <div className="page-grid">

@@ -9,7 +9,9 @@ import { useApi } from '../../hooks/useApi.js'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
-import { Badge, Button, Card, DataTable, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '../../components/ui/index.js'
+import {
+  Badge, Button, Card, DataTable, EmptyState, ErrorState, Money, PageHeader, Skeleton, StatCard,
+} from '../../components/ui/index.js'
 import { formatDate, formatLongDate, formatMoney, formatNumber, formatRelative } from '../../utils/format.js'
 import { APPLICATION_STATUS, NOTIFICATION_TYPE, PAYMENT_METHOD } from '../../utils/labels.js'
 
@@ -92,8 +94,8 @@ export default function Dashboard() {
         <StatCard loading={loading} icon={UserCheck} label="Faol o‘quvchilar" value={formatNumber(stats?.activeStudents)} hint={activeShare === null ? 'hozircha o‘quvchi yo‘q' : `jami o‘quvchilarning ${activeShare}%`} />
         <StatCard loading={loading} icon={Presentation} label="O‘qituvchilar" value={formatNumber(stats?.teachers)} hint="faol o‘qituvchilar" />
         <StatCard loading={loading} icon={UsersRound} label="Guruhlar" value={formatNumber(stats?.groups)} hint="faol guruhlar" />
-        <StatCard loading={loading} icon={Banknote} tone="gold" label="Oylik tushum" value={formatMoney(stats?.monthlyRevenue)} hint={month ? `${month} oyida qabul qilingan` : undefined} />
-        <StatCard loading={loading} icon={HandCoins} tone="walnut" label="Qarzdorlik" value={formatMoney(stats?.totalDebt)} hint={stats ? `${formatNumber(stats.debtors)} nafar qarzdor` : undefined} />
+        <StatCard loading={loading} icon={Banknote} tone="gold" label="Oylik tushum" value={<Money value={stats?.monthlyRevenue} />} hint={month ? `${month} oyida qabul qilingan` : undefined} />
+        <StatCard loading={loading} icon={HandCoins} tone="walnut" label="Qarzdorlik" value={<Money value={stats?.totalDebt} />} hint={stats ? `${formatNumber(stats.debtors)} nafar qarzdor` : undefined} />
         <StatCard loading={loading} icon={Inbox} tone="gold" label="Yangi arizalar" value={formatNumber(stats?.newApplications)} hint="ko‘rib chiqilmagan" />
       </section>
 
@@ -197,7 +199,14 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card title="So‘nggi to‘lovlar">
+        <Card
+          title="So‘nggi to‘lovlar"
+          actions={
+            <Link className="ui-card__link" to="/admin/payments">
+              Barchasi
+            </Link>
+          }
+        >
           {loading ? (
             <ListSkeleton />
           ) : data.recentPayments.length === 0 ? (
@@ -219,7 +228,14 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card title="Qarzdorlar">
+        <Card
+          title="Qarzdorlar"
+          actions={
+            <Link className="ui-card__link" to="/admin/payments?tab=debtors">
+              Barchasi
+            </Link>
+          }
+        >
           {loading ? (
             <ListSkeleton />
           ) : data.debtors.length === 0 ? (

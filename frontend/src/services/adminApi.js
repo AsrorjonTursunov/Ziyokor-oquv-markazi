@@ -51,3 +51,33 @@ export const studentsApi = {
   ...crud('/admin/students'),
   setStatus: (id, status) => data(http.patch(`/admin/students/${id}/status`, { status })),
 }
+
+export const applicationsApi = {
+  list: (params, config) => data(http.get('/admin/applications', { params: clean(params), ...config })),
+  get: (id, config) => data(http.get(`/admin/applications/${id}`, config)),
+  update: (id, body) => data(http.put(`/admin/applications/${id}`, body)),
+  remove: (id) => data(http.delete(`/admin/applications/${id}`)),
+}
+
+export const attendanceApi = {
+  sheet: (groupId, date, config) => data(http.get('/admin/attendance/sheet', { params: { groupId, date }, ...config })),
+  save: (body) => data(http.put('/admin/attendance/sheet', body)),
+  removeDay: (groupId, date) => data(http.delete('/admin/attendance/sheet', { params: { groupId, date } })),
+  history: (groupId, config) => data(http.get('/admin/attendance/history', { params: { groupId }, ...config })),
+  report: (groupId, period, config) => data(http.get('/admin/attendance/report', { params: { groupId, period }, ...config })),
+}
+
+export const paymentsApi = {
+  list: (params, config) => data(http.get('/admin/payments', { params: clean(params), ...config })),
+  summary: (config) => data(http.get('/admin/payments/summary', config)),
+  debtors: (params, config) => data(http.get('/admin/payments/debtors', { params: clean(params), ...config })),
+  create: (body) => data(http.post('/admin/payments', body)),
+  cancel: (id, reason) => data(http.post(`/admin/payments/${id}/cancel`, { reason })),
+}
+
+/** A random key for one submission of a form (makes retries safe). */
+export function newRequestKey() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}

@@ -9,6 +9,8 @@ import { createCourseService } from './courseService.js'
 import { createTeacherService } from './teacherService.js'
 import { createGroupService } from './groupService.js'
 import { createStudentService } from './studentService.js'
+import { createAttendanceService } from './attendanceService.js'
+import { createPaymentService } from './paymentService.js'
 
 /** Builds every service once, with its dependencies, for one app instance. */
 export function createServices({ db, config, clock }) {
@@ -27,5 +29,7 @@ export function createServices({ db, config, clock }) {
     teachers: createTeacherService({ db }),
     groups: createGroupService({ db, enrollments, billing }),
     students: createStudentService({ db, billing, enrollments, notifications }),
+    attendance: createAttendanceService({ db, clock }),
+    payments: createPaymentService({ db, clock, billing }),
   }
 }

@@ -6,7 +6,9 @@ import { Alert, Button, Modal } from '../../ui/index.js'
  * messages are the same everywhere; field errors appear under each field and the
  * general message at the top.
  */
-export default function FormModal({ title, description, onClose, onSubmit, submitting, error, submitLabel = 'Saqlash', size, children, extraActions }) {
+export default function FormModal({
+  title, description, onClose, onSubmit, submitting, error, submitLabel = 'Saqlash', submitVariant = 'primary', cancelLabel = 'Bekor qilish', size, children, extraActions,
+}) {
   const formId = useId()
   return (
     <Modal
@@ -20,9 +22,9 @@ export default function FormModal({ title, description, onClose, onSubmit, submi
         <>
           {extraActions && <div className="ui-modal__extra">{extraActions}</div>}
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Bekor qilish
+            {cancelLabel}
           </Button>
-          <Button type="submit" form={formId} loading={submitting}>
+          <Button type="submit" form={formId} loading={submitting} variant={submitVariant}>
             {submitLabel}
           </Button>
         </>

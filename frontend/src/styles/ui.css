@@ -107,7 +107,8 @@
 .ui-stat__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ui-stat__label { font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
 .ui-stat__icon { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: var(--stat-tint); color: var(--stat-ink); }
-.ui-stat__value { font: 700 28px/1.15 var(--display); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-stat__value { font: 700 28px/1.15 var(--display); color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.ui-stat__value .ui-amount { white-space: normal; font-weight: inherit; }
 .ui-stat__hint { font-size: 13px; color: var(--text-muted); }
 
 /* ── Page header and breadcrumbs ──────────────────────────────────────── */
@@ -311,7 +312,7 @@ svg.ui-search__clear { width: 16px; height: 16px; right: 12px; margin-top: -8px;
 .ui-tabs__tab[aria-selected="true"] { color: var(--green); border-bottom-color: var(--gold); }
 .ui-tabs__tab:focus-visible { outline: none; box-shadow: inset var(--ring); }
 .ui-tabs__count { min-width: 22px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--surface-muted); border: 1px solid var(--line); font-size: 12px; color: var(--text-muted); }
-.ui-tabpanel { padding-top: 16px; display: grid; gap: 16px; }
+.ui-tabpanel { padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 /* ── Info list, amounts, row actions ──────────────────────────────────── */
 .ui-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
@@ -334,3 +335,5 @@ a.ui-chip:hover { border-color: var(--gold-600); color: var(--green); }
 .ui-row-actions { display: inline-flex; justify-content: flex-end; gap: 2px; }
 .ui-link { color: var(--green); font-weight: 600; text-decoration: none; }
 .ui-link:hover { text-decoration: underline; }
+button.ui-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+button.ui-link:focus-visible { outline: none; border-radius: 3px; box-shadow: var(--ring); }
