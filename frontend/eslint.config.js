@@ -19,7 +19,7 @@ export default [
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
       // Each context file exports its provider and the hook that reads it.
-      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useToast', 'useConfirm'] }],
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useToast', 'useConfirm', 'useSite'] }],
     },
   },
   {

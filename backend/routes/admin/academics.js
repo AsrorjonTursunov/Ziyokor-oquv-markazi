@@ -5,13 +5,25 @@ import { courseBody, courseListQuery } from '../../validators/courses.js'
 import { teacherBody, teacherListQuery } from '../../validators/teachers.js'
 import { enrollmentTermsBody, enrollStudentBody, groupBody, groupListQuery, leaveGroupBody } from '../../validators/groups.js'
 import { createStudentBody, studentBody, studentListQuery, studentOptionsQuery, studentStatusBody } from '../../validators/students.js'
+import { imageBody } from '../../validators/settings.js'
 import { crudRouter } from './crud.js'
 
 // Courses, teachers, groups, students and enrollments (TZ §7–§10).
 
 export const courseRoutes = ({ services }) => crudRouter(services.courses, { listQuery: courseListQuery, body: courseBody })
 
-export const teacherRoutes = ({ services }) => crudRouter(services.teachers, { listQuery: teacherListQuery, body: teacherBody })
+export const teacherRoutes = ({ services }) =>
+  crudRouter(services.teachers, {
+    listQuery: teacherListQuery,
+    body: teacherBody,
+    // Photo for the website (TZ §4): uploaded as a resized image from the browser.
+    extend: (router, { params }) => {
+      router.post('/:id/photo', params, validate(imageBody), (req, res) => {
+        res.json(services.teachers.setPhoto(req.valid.params.id, req.valid.body.image))
+      })
+      router.delete('/:id/photo', params, (req, res) => res.json(services.teachers.removePhoto(req.valid.params.id)))
+    },
+  })
 
 export function groupRoutes({ services }) {
   const router = crudRouter(services.groups, { listQuery: groupListQuery, body: groupBody })

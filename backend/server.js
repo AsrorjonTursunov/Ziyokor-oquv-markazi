@@ -3,6 +3,7 @@ import { openDatabase } from './database/db.js'
 import { runMigrations } from './database/migrate.js'
 import { createApp } from './app.js'
 import { createLogger } from './utils/logger.js'
+import { startReminderSchedule } from './services/reminderService.js'
 
 let config
 try {
@@ -28,6 +29,8 @@ const app = createApp({ config, db, log })
 const server = app.listen(config.port, config.host, () => {
   log.info(`API tayyor: http://${config.host}:${config.port} (${config.env})`)
 })
+// Payment-day and debt notifications (TZ §16): checked now and every hour.
+const stopReminders = startReminderSchedule({ reminders: app.locals.services.reminders, log })
 server.on('error', (error) => {
   log.error(`Serverni ishga tushirib bo‘lmadi: ${error.message}`)
   process.exit(1)
@@ -44,6 +47,7 @@ function shutdown(reason, exitCode = 0) {
     log.error('10 soniyada to‘xtamadi, majburan yopilmoqda.')
     process.exit(1)
   }, 10_000).unref()
+  stopReminders()
   server.close(() => {
     app.locals.close()
     db.close()

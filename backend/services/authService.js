@@ -28,6 +28,8 @@ export function createAuthService({ db, config }) {
     insert: db.prepare('INSERT INTO admins (username, password_hash, full_name) VALUES (?, ?, ?)'),
     touchLogin: db.prepare('UPDATE admins SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?'),
     rehash: db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?'),
+    fullById: db.prepare('SELECT * FROM admins WHERE id = ?'),
+    updateProfile: db.prepare('UPDATE admins SET full_name = ?, username = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'),
     setPassword: db.prepare(`UPDATE admins
       SET password_hash = ?, session_version = session_version + 1, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?`),
@@ -76,5 +78,38 @@ export function createAuthService({ db, config }) {
     return statements.byId.get(admin.id)
   }
 
-  return { verifyCredentials, findSessionAdmin, adminCount, listUsernames, createAdmin, setPassword }
+  const fieldError = (field, message, status = 400) =>
+    new AppError(status, message, { code: status === 409 ? 'CONFLICT' : 'VALIDATION_ERROR', fields: { [field]: message } })
+
+  async function requireCurrentPassword(admin, password, message) {
+    if (!password) throw fieldError('currentPassword', message)
+    if (!(await verifyPassword(password, admin.password_hash))) throw fieldError('currentPassword', 'Joriy parol noto‘g‘ri.')
+  }
+
+  /** Name and login (TZ §17). Changing the login asks for the current password. */
+  async function updateProfile(adminId, { fullName, username, currentPassword }) {
+    const admin = statements.fullById.get(adminId)
+    if (!admin) throw notFound('Admin topilmadi.')
+    if (username !== admin.username) {
+      await requireCurrentPassword(admin, currentPassword, 'Loginni o‘zgartirish uchun joriy parolni kiriting.')
+      const other = statements.byUsername.get(username)
+      if (other && other.id !== adminId) throw fieldError('username', 'Bu login band.', 409)
+    }
+    statements.updateProfile.run(fullName, username, adminId)
+    return statements.byId.get(adminId)
+  }
+
+  /** Changes the password; every other session of the admin becomes invalid. */
+  async function changePassword(adminId, { currentPassword, newPassword }) {
+    const admin = statements.fullById.get(adminId)
+    if (!admin) throw notFound('Admin topilmadi.')
+    await requireCurrentPassword(admin, currentPassword, 'Joriy parolni kiriting.')
+    if (newPassword === currentPassword) throw fieldError('newPassword', 'Yangi parol joriy paroldan farq qilsin.')
+    const problem = checkPasswordStrength(newPassword, { username: admin.username })
+    if (problem) throw fieldError('newPassword', problem)
+    statements.setPassword.run(await hashPassword(newPassword, config.bcryptRounds), adminId)
+    return statements.byId.get(adminId)
+  }
+
+  return { verifyCredentials, findSessionAdmin, adminCount, listUsernames, createAdmin, setPassword, updateProfile, changePassword }
 }

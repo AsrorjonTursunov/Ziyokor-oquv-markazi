@@ -9,3 +9,4 @@ export { Badge, Card, StatCard, Breadcrumbs, PageHeader, StatusBadge } from './D
 export { DataTable, Pagination } from './DataTable.jsx'
 export { SearchInput, Toolbar, MoneyInput, WeekdayPicker, Checkbox, Tabs, TabPanel, InfoList, Balance, Money } from './Controls.jsx'
 export { Picker } from './Picker.jsx'
+export { ImageField } from './ImageField.jsx'

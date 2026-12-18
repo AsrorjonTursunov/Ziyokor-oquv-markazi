@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { sendApplication } from '../services/api.js'
-import { courses } from '../data/content.js'
+import { useSite } from '../context/SiteContext.jsx'
 const blank = { name: '', phone: '+998', course: '', note: '' }
 export default function ApplyForm() {
   const [form, setForm] = useState(blank)
   const [status, setStatus] = useState({})
+  const { courses } = useSite().site
   const field = (name) => ({ name, value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) })
   async function submit(e) {
     e.preventDefault()

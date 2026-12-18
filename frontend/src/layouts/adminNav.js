@@ -16,10 +16,10 @@ export const ADMIN_NAV = [
   { path: '/admin/attendance', label: 'Davomat', icon: CalendarCheck },
   { path: '/admin/payments', label: 'To‘lovlar', icon: Wallet },
   { path: '/admin/applications', label: 'Arizalar', icon: Inbox },
-  { path: '/admin/results', label: 'Imtihon natijalari', icon: Award, phase: 5, summary: 'Listening, Reading, Writing, Speaking, umumiy natija va CEFR darajasi; natijalar tarixi.' },
+  { path: '/admin/results', label: 'Imtihon natijalari', icon: Award },
   { path: '/admin/reports', label: 'Hisobotlar', icon: ChartColumn, phase: 6, summary: 'Kunlik, oylik va yillik tushum, davomat, qarzdorlik, kurslar va o‘qituvchilar bo‘yicha hisobotlar; PDF va Excel eksport.' },
-  { path: '/admin/notifications', label: 'Bildirishnomalar', icon: Bell, phase: 5, summary: 'Barcha bildirishnomalar ro‘yxati, filtrlash, o‘qilgan va o‘qilmagan holatlar.' },
-  { path: '/admin/settings', label: 'Sozlamalar', icon: Settings, phase: 5, summary: 'Markaz nomi, logotip, telefon, manzil, ish vaqti, admin profili va parolni o‘zgartirish.' },
+  { path: '/admin/notifications', label: 'Bildirishnomalar', icon: Bell },
+  { path: '/admin/settings', label: 'Sozlamalar', icon: Settings },
 ]
 
 /** The nav item a path belongs to, including nested pages (/admin/students/12). */

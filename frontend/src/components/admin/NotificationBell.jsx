@@ -7,6 +7,7 @@ import { useDismiss } from '../../hooks/useDismiss.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { formatRelative } from '../../utils/format.js'
 import { NOTIFICATION_TYPE } from '../../utils/labels.js'
+import { announceNotifications, NOTIFICATIONS_CHANGED } from '../../utils/notificationEvents.js'
 
 const POLL_MS = 60_000
 
@@ -29,13 +30,21 @@ export default function NotificationBell() {
         .then((n) => !cancelled && setUnread(n))
         .catch(() => {})
     }
+    // Changes made on the notifications page update the badge at once.
+    const onChange = (event) => {
+      if (event.detail?.source === 'bell') return
+      if (typeof event.detail?.unread === 'number') setUnread(event.detail.unread)
+      else refresh()
+    }
     refresh()
     const timer = setInterval(refresh, POLL_MS)
     document.addEventListener('visibilitychange', refresh)
+    window.addEventListener(NOTIFICATIONS_CHANGED, onChange)
     return () => {
       cancelled = true
       clearInterval(timer)
       document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener(NOTIFICATIONS_CHANGED, onChange)
     }
   }, [])
 
@@ -63,7 +72,10 @@ export default function NotificationBell() {
     if (!item.isRead) {
       setList((l) => ({ ...l, items: l.items.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)) }))
       setUnread((n) => Math.max(0, n - 1))
-      notificationsApi.setRead(item.id, true).catch(() => {})
+      notificationsApi
+        .setRead(item.id, true)
+        .then((r) => announceNotifications('bell', r.unread))
+        .catch(() => {})
     }
     setOpen(false)
     if (item.link) navigate(item.link)
@@ -73,6 +85,7 @@ export default function NotificationBell() {
     try {
       await notificationsApi.markAllRead()
       setUnread(0)
+      announceNotifications('bell', 0)
       setList((l) => ({ ...l, items: l.items.map((n) => ({ ...n, isRead: true })) }))
       toast.success('Barcha bildirishnomalar o‘qilgan deb belgilandi.')
     } catch (error) {

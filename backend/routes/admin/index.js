@@ -4,6 +4,7 @@ import notificationRoutes from './notifications.js'
 import searchRoutes from './search.js'
 import { courseRoutes, enrollmentRoutes, groupRoutes, studentRoutes, teacherRoutes } from './academics.js'
 import { applicationAdminRoutes, attendanceRoutes, paymentRoutes } from './operations.js'
+import { profileRoutes, resultRoutes, settingsRoutes, testimonialRoutes } from './content.js'
 
 /**
  * Everything under /api/admin requires an authenticated admin (enforced in
@@ -22,5 +23,9 @@ export default function adminRoutes(deps) {
   router.use('/applications', applicationAdminRoutes(deps))
   router.use('/attendance', attendanceRoutes(deps))
   router.use('/payments', paymentRoutes(deps))
+  router.use('/results', resultRoutes(deps))
+  router.use('/testimonials', testimonialRoutes(deps))
+  router.use('/settings', settingsRoutes(deps))
+  router.use('/profile', profileRoutes(deps))
   return router
 }

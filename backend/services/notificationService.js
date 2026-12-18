@@ -16,9 +16,10 @@ export function createNotificationService({ db }) {
     insert: db.prepare(`INSERT OR IGNORE INTO notifications (type, priority, title, message, link, dedupe_key)
       VALUES (@type, @priority, @title, @message, @link, @dedupeKey)`),
     list: db.prepare(`SELECT * FROM notifications
-      WHERE (@onlyUnread = 0 OR is_read = 0)
+      WHERE (@onlyUnread = 0 OR is_read = 0) AND (@type IS NULL OR type = @type)
       ORDER BY created_at DESC, id DESC LIMIT @limit OFFSET @offset`),
-    count: db.prepare('SELECT COUNT(*) FROM notifications WHERE (@onlyUnread = 0 OR is_read = 0)').pluck(),
+    count: db.prepare('SELECT COUNT(*) FROM notifications WHERE (@onlyUnread = 0 OR is_read = 0) AND (@type IS NULL OR type = @type)').pluck(),
+    unreadByType: db.prepare('SELECT type, COUNT(*) AS total FROM notifications WHERE is_read = 0 GROUP BY type'),
     unread: db.prepare('SELECT COUNT(*) FROM notifications WHERE is_read = 0').pluck(),
     get: db.prepare('SELECT * FROM notifications WHERE id = ?'),
     setRead: db.prepare(`UPDATE notifications
@@ -30,12 +31,13 @@ export function createNotificationService({ db }) {
     create({ type, title, message = '', link = null, priority = 'normal', dedupeKey = null }) {
       return statements.insert.run({ type, title, message, link, priority, dedupeKey }).changes === 1
     },
-    list({ limit = 20, offset = 0, onlyUnread = false } = {}) {
-      const params = { limit, offset, onlyUnread: onlyUnread ? 1 : 0 }
+    list({ limit = 20, offset = 0, onlyUnread = false, type = null } = {}) {
+      const params = { limit, offset, onlyUnread: onlyUnread ? 1 : 0, type }
       return {
         items: statements.list.all(params).map(toNotification),
         total: statements.count.get(params),
         unread: statements.unread.get(),
+        unreadByType: Object.fromEntries(statements.unreadByType.all().map((r) => [r.type, r.total])),
       }
     },
     unreadCount: () => statements.unread.get(),

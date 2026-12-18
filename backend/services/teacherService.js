@@ -11,6 +11,7 @@ const toTeacher = (r) => ({
   bio: r.bio,
   status: r.status,
   isPublic: r.is_public === 1,
+  photoUrl: r.photo_path ?? null,
   groupCount: r.group_count,
   studentCount: r.student_count,
   createdAt: r.created_at,
@@ -27,7 +28,7 @@ const FILTER = `WHERE (@q = '' OR t.full_name LIKE @like ESCAPE '\\' OR t.specia
   AND (@status IS NULL OR t.status = @status)`
 
 /** Teachers (TZ §8). Teachers have no login accounts. */
-export function createTeacherService({ db }) {
+export function createTeacherService({ db, uploads }) {
   const statements = {
     list: db.prepare(`SELECT t.*, ${COUNTS} FROM teachers t ${FILTER}
       ORDER BY t.status = 'inactive', t.full_name COLLATE NOCASE LIMIT @limit OFFSET @offset`),
@@ -47,9 +48,20 @@ export function createTeacherService({ db }) {
       WHERE id = @id`),
     activeGroups: db.prepare("SELECT COUNT(*) FROM groups WHERE teacher_id = ? AND status <> 'finished'").pluck(),
     remove: db.prepare('DELETE FROM teachers WHERE id = ?'),
+    setPhoto: db.prepare('UPDATE teachers SET photo_path = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'),
+    published: db.prepare(`SELECT id, full_name, specialization, bio, photo_path FROM teachers
+      WHERE status = 'active' AND is_public = 1 ORDER BY full_name COLLATE NOCASE`),
   }
 
   const row = (input) => ({ ...input, isPublic: bool(input.isPublic) })
+
+  const removeRow = db.transaction((id) => {
+    const teacher = statements.get.get(id)
+    if (!teacher) throw notFound('O‘qituvchi topilmadi.')
+    const unassignedGroups = statements.activeGroups.get(id)
+    statements.remove.run(id)
+    return { unassignedGroups, photoPath: teacher.photo_path }
+  })
 
   function get(id) {
     const teacher = statements.get.get(id)
@@ -87,11 +99,43 @@ export function createTeacherService({ db }) {
       return get(id)
     }),
     /** Deleting a teacher keeps their groups; those groups are left without a teacher. */
-    remove: db.transaction((id) => {
-      if (!statements.get.get(id)) throw notFound('O‘qituvchi topilmadi.')
-      const unassignedGroups = statements.activeGroups.get(id)
-      statements.remove.run(id)
+    remove(id) {
+      const { unassignedGroups, photoPath } = removeRow(id)
+      uploads?.remove(photoPath)
       return { unassignedGroups }
-    }),
+    },
+
+    /** Replaces the photo (a data URL from the browser); the old file is deleted. */
+    setPhoto(id, image) {
+      const current = statements.get.get(id)
+      if (!current) throw notFound('O‘qituvchi topilmadi.')
+      const photoPath = uploads.saveImage(image, 'teacher')
+      try {
+        statements.setPhoto.run(photoPath, id)
+      } catch (error) {
+        uploads.remove(photoPath)
+        throw error
+      }
+      uploads.remove(current.photo_path)
+      return get(id)
+    },
+
+    removePhoto(id) {
+      const current = statements.get.get(id)
+      if (!current) throw notFound('O‘qituvchi topilmadi.')
+      statements.setPhoto.run(null, id)
+      uploads.remove(current.photo_path)
+      return get(id)
+    },
+
+    /** Active teachers marked "show on the website" (TZ §4). */
+    published: () =>
+      statements.published.all().map((t) => ({
+        id: t.id,
+        fullName: t.full_name,
+        specialization: t.specialization,
+        bio: t.bio,
+        photoUrl: t.photo_path ?? null,
+      })),
   }
 }

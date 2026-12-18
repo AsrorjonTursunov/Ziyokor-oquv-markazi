@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTabParam } from '../../hooks/useTabParam.js'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Award, Ban, Banknote, CalendarCheck, CalendarDays, HandCoins, LogOut, Pencil, Phone, Power, SlidersHorizontal, Trash2, UserPlus, UsersRound, Wallet,
@@ -15,19 +16,21 @@ import {
 import StudentFormModal from '../../components/admin/forms/StudentFormModal.jsx'
 import { EnrollModal, EnrollmentTermsModal, LeaveGroupModal } from '../../components/admin/forms/EnrollmentModals.jsx'
 import { CancelPaymentModal, PaymentFormModal } from '../../components/admin/forms/PaymentModals.jsx'
+import ResultFormModal from '../../components/admin/forms/ResultFormModal.jsx'
+import { formatScore } from '../../utils/results.js'
 import { formatDate, formatDiscount, formatMoney, formatPeriod, formatSchedule } from '../../utils/format.js'
 import { ACTIVE_STATUS, ATTENDANCE_STATUS, CHARGE_STATE, GROUP_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from '../../utils/labels.js'
 import { studentDeleteMessage } from '../../utils/messages.js'
 
-const score = (v) => (v === null || v === undefined ? '—' : Number.isInteger(v) ? v : v.toFixed(1))
-
 /** /admin/students/:id — student profile (TZ §7). */
+const TABS = ['groups', 'payments', 'attendance', 'results', 'info']
+
 export default function StudentProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const toast = useToast()
   const confirm = useConfirm()
-  const [tab, setTab] = useState('groups')
+  const [tab, setTab] = useTabParam(TABS)
   const [modal, setModal] = useState(null)
   const { data: student, loading, error, reload } = useApi((o) => studentsApi.get(id, o), [id])
   useDocumentTitle(student?.fullName ?? 'O‘quvchi')
@@ -320,18 +323,22 @@ export default function StudentProfile() {
 
         {tab === 'results' && (
           <TabPanel value="results">
+            <div className="tab-actions">
+              <Button size="sm" icon={Award} onClick={() => setModal({ type: 'result' })}>Natija qo‘shish</Button>
+            </div>
             <DataTable
               caption="Imtihon natijalari"
               rows={student.results}
-              empty={<EmptyState compact icon={Award} title="Hali natija kiritilmagan" description="Natijalar “Imtihon natijalari” bo‘limida kiritiladi." />}
+              onRowClick={(r) => setModal({ type: 'result', result: r })}
+              empty={<EmptyState compact icon={Award} title="Hali natija kiritilmagan" description="Listening, Reading, Writing, Speaking va CEFR darajasini kiriting." />}
               columns={[
                 { key: 'examDate', header: 'Sana', primary: true, render: (r) => (<>{formatDate(r.examDate)}{r.examName && <span className="ui-sub">{r.examName}</span>}</>) },
-                { key: 'listening', header: 'Listening', align: 'center', render: (r) => score(r.listening) },
-                { key: 'reading', header: 'Reading', align: 'center', render: (r) => score(r.reading) },
-                { key: 'writing', header: 'Writing', align: 'center', render: (r) => score(r.writing) },
-                { key: 'speaking', header: 'Speaking', align: 'center', render: (r) => score(r.speaking) },
-                { key: 'overall', header: 'Umumiy', align: 'center', render: (r) => <strong>{score(r.overall)}</strong> },
-                { key: 'cefrLevel', header: 'CEFR', align: 'center', render: (r) => r.cefrLevel ?? '—' },
+                { key: 'listening', header: 'Listening', align: 'center', render: (r) => formatScore(r.listening) },
+                { key: 'reading', header: 'Reading', align: 'center', render: (r) => formatScore(r.reading) },
+                { key: 'writing', header: 'Writing', align: 'center', render: (r) => formatScore(r.writing) },
+                { key: 'speaking', header: 'Speaking', align: 'center', render: (r) => formatScore(r.speaking) },
+                { key: 'overall', header: 'Umumiy', align: 'center', render: (r) => <strong>{formatScore(r.overall)}</strong> },
+                { key: 'cefrLevel', header: 'CEFR', align: 'center', render: (r) => (r.cefrLevel ? <span className="cefr-badge">{r.cefrLevel}</span> : '—') },
               ]}
             />
           </TabPanel>
@@ -363,6 +370,14 @@ export default function StudentProfile() {
             saved()
             setTab('payments')
           }}
+        />
+      )}
+      {modal?.type === 'result' && (
+        <ResultFormModal
+          result={modal.result && { ...modal.result, studentId: student.id }}
+          student={{ id: student.id, fullName: student.fullName, phone: student.phone }}
+          onClose={close}
+          onSaved={saved}
         />
       )}
       {modal?.type === 'cancel' && <CancelPaymentModal payment={modal.payment} studentName={student.fullName} onClose={close} onSaved={saved} />}

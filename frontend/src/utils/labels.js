@@ -72,3 +72,13 @@ export const PAYMENT_STATUS = {
   completed: { label: 'Qabul qilingan', tone: 'success' },
   cancelled: { label: 'Bekor qilingan', tone: 'neutral' },
 }
+
+export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+
+/** The four skills of an exam result (TZ §14). */
+export const SKILLS = [
+  { key: 'listening', label: 'Listening' },
+  { key: 'reading', label: 'Reading' },
+  { key: 'writing', label: 'Writing' },
+  { key: 'speaking', label: 'Speaking' },
+]

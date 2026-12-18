@@ -112,6 +112,8 @@ export function createConfig(env = {}) {
     host: read('HOST') ?? '127.0.0.1',
     dbPath: resolvePath(read('DB_PATH') ?? 'database/ziyokor.db'),
     backupDir: resolvePath(read('BACKUP_DIR') ?? 'backups'),
+    // Logo and teacher photos uploaded in the admin panel (served at /uploads).
+    uploadDir: resolvePath(read('UPLOAD_DIR') ?? 'uploads'),
     sessionSecrets,
     generatedSessionSecret,
     sessionIdleHours: int('SESSION_IDLE_HOURS', 8, { min: 1, max: 72 }),

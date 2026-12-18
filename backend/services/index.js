@@ -11,12 +11,23 @@ import { createGroupService } from './groupService.js'
 import { createStudentService } from './studentService.js'
 import { createAttendanceService } from './attendanceService.js'
 import { createPaymentService } from './paymentService.js'
+import { createUploadService } from './uploadService.js'
+import { createSettingsService } from './settingsService.js'
+import { createResultService } from './resultService.js'
+import { createTestimonialService } from './testimonialService.js'
+import { createReminderService } from './reminderService.js'
+import { createPublicSiteService } from './publicSiteService.js'
 
 /** Builds every service once, with its dependencies, for one app instance. */
-export function createServices({ db, config, clock }) {
+export function createServices({ db, config, clock, log }) {
   const notifications = createNotificationService({ db })
   const billing = createBillingService({ db, clock })
   const enrollments = createEnrollmentService({ db, clock, billing })
+  const uploads = createUploadService({ dir: config.uploadDir, log })
+  const settings = createSettingsService({ db })
+  const teachers = createTeacherService({ db, uploads })
+  const results = createResultService({ db, clock })
+  const testimonials = createTestimonialService({ db })
   return {
     auth: createAuthService({ db, config }),
     notifications,
@@ -26,10 +37,16 @@ export function createServices({ db, config, clock }) {
     dashboard: createDashboardService({ db, clock, billing }),
     search: createSearchService({ db }),
     courses: createCourseService({ db }),
-    teachers: createTeacherService({ db }),
+    teachers,
     groups: createGroupService({ db, enrollments, billing }),
     students: createStudentService({ db, billing, enrollments, notifications }),
     attendance: createAttendanceService({ db, clock }),
     payments: createPaymentService({ db, clock, billing }),
+    uploads,
+    settings,
+    results,
+    testimonials,
+    reminders: createReminderService({ db, clock, billing, settings, notifications }),
+    publicSite: createPublicSiteService({ db, settings, teachers, results, testimonials }),
   }
 }

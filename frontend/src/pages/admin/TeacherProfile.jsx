@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { CalendarDays, Pencil, Phone, Trash2, UsersRound } from 'lucide-react'
+import { CalendarDays, Pencil, Phone, Trash2, UserRound, UsersRound } from 'lucide-react'
 import { teachersApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'
 import { useApi } from '../../hooks/useApi.js'
@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { useConfirm } from '../../context/ConfirmContext.jsx'
 import {
-  Badge, Button, Card, DataTable, EmptyState, ErrorState, InfoList, PageHeader, Skeleton, StatCard, StatusBadge,
+  Badge, Button, Card, DataTable, EmptyState, ErrorState, ImageField, InfoList, PageHeader, Skeleton, StatCard, StatusBadge,
 } from '../../components/ui/index.js'
 import TeacherFormModal from '../../components/admin/forms/TeacherFormModal.jsx'
 import { formatDate, formatNumber, formatSchedule } from '../../utils/format.js'
@@ -22,7 +22,7 @@ export default function TeacherProfile() {
   const toast = useToast()
   const confirm = useConfirm()
   const [editing, setEditing] = useState(false)
-  const { data: teacher, loading, error, reload } = useApi((o) => teachersApi.get(id, o), [id])
+  const { data: teacher, loading, error, reload, setData } = useApi((o) => teachersApi.get(id, o), [id])
   useDocumentTitle(teacher?.fullName ?? 'O‘qituvchi')
 
   const breadcrumbs = [
@@ -111,6 +111,23 @@ export default function TeacherProfile() {
           />
         </Card>
         <Card title="Ma’lumotlar">
+          <ImageField
+            label="Rasm"
+            hint={teacher.isPublic ? 'Saytdagi “O‘qituvchilar” bo‘limida ko‘rinadi.' : 'Saytda ko‘rsatish yoqilsa, saytda chiqadi.'}
+            shape="round"
+            square
+            maxSize={600}
+            placeholder={UserRound}
+            value={teacher.photoUrl}
+            onUpload={async (image) => {
+              setData(await teachersApi.uploadPhoto(teacher.id, image))
+              toast.success('Rasm yuklandi.')
+            }}
+            onRemove={async () => {
+              setData(await teachersApi.removePhoto(teacher.id))
+              toast.success('Rasm o‘chirildi.')
+            }}
+          />
           <InfoList
             columns={1}
             items={[

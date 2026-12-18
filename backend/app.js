@@ -42,6 +42,28 @@ const noStore = (req, res, next) => {
   next()
 }
 
+// Request bodies are small JSON, except resized images (logo, teacher photos).
+const IMAGE_ROUTES = /^\/admin\/(?:settings\/logo|teachers\/\d+\/photo)$/
+const smallJson = express.json({ limit: '100kb' })
+const imageJson = express.json({ limit: '1500kb' })
+const jsonBody = (req, res, next) => (IMAGE_ROUTES.test(req.path) ? imageJson : smallJson)(req, res, next)
+
+/** Uploaded images: random file names, so they can be cached for a long time. */
+function serveUploads(app, dir) {
+  app.use(
+    '/uploads',
+    express.static(dir, {
+      index: false,
+      dotfiles: 'ignore',
+      immutable: true,
+      maxAge: '30d',
+      // An image never runs as a page, even if opened directly.
+      setHeaders: (res) => res.set('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"),
+    }),
+    (req, res) => res.status(404).end(),
+  )
+}
+
 /** In production one Node process serves both the API and the built frontend. */
 function serveFrontend(app, dist, log) {
   const index = path.join(dist, 'index.html')
@@ -66,7 +88,7 @@ function serveFrontend(app, dist, log) {
  * so tests create isolated instances with an in-memory database.
  */
 export function createApp({ config, db, log = createLogger(config.logLevel), clock = createClock(config.timezone) }) {
-  const services = createServices({ db, config, clock })
+  const services = createServices({ db, config, clock, log })
   const sessionStore = new SqliteSessionStore(db, { defaultTtlMs: config.sessionIdleHours * 3600_000 })
   const limiters = createRateLimiters()
 
@@ -83,11 +105,12 @@ export function createApp({ config, db, log = createLogger(config.logLevel), clo
     noStore,
     limiters.api,
     csrfProtection(config),
-    express.json({ limit: '100kb' }),
+    jsonBody,
     createApiRouter({ config, db, log, services, sessionStore, limiters }),
     notFoundApi,
   )
 
+  serveUploads(app, config.uploadDir)
   if (config.serveFrontend) serveFrontend(app, config.frontendDist, log)
   app.use(errorHandler({ log }))
 

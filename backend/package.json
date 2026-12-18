@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
+    "dev": "node --watch-path=server.js --watch-path=app.js --watch-path=config --watch-path=controllers --watch-path=middleware --watch-path=routes --watch-path=services --watch-path=utils --watch-path=validators --watch-path=database/db.js --watch-path=database/migrate.js --watch-path=database/sessionStore.js --watch-path=database/migrations server.js",
     "test": "node --test",
     "migrate": "node scripts/migrate.js",
     "create-admin": "node scripts/create-admin.js",

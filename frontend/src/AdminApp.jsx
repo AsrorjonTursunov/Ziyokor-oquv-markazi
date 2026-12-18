@@ -22,6 +22,9 @@ import StudentProfile from './pages/admin/StudentProfile.jsx'
 import Applications from './pages/admin/Applications.jsx'
 import Attendance from './pages/admin/Attendance.jsx'
 import Payments from './pages/admin/Payments.jsx'
+import Results from './pages/admin/Results.jsx'
+import Notifications from './pages/admin/Notifications.jsx'
+import Settings from './pages/admin/Settings.jsx'
 import AdminNotFound from './pages/admin/AdminNotFound.jsx'
 
 // Design-system gallery: development only. In a production build
@@ -60,6 +63,9 @@ export default function AdminApp() {
               <Route path="applications" element={<Applications />} />
               <Route path="attendance" element={<Attendance />} />
               <Route path="payments" element={<Payments />} />
+              <Route path="results" element={<Results />} />
+              <Route path="notifications" element={<Notifications />} />
+              <Route path="settings" element={<Settings />} />
               {DesignSystem && (
                 <Route
                   path="design-system"

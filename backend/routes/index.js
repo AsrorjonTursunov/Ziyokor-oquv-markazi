@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import healthRoutes from './health.js'
 import applicationRoutes from './applications.js'
+import publicRoutes from './public.js'
 import authRoutes from './auth.js'
 import adminRoutes from './admin/index.js'
 import { createSessionMiddleware } from '../middleware/session.js'
@@ -15,6 +16,7 @@ export function createApiRouter(deps) {
 
   router.use('/health', healthRoutes(deps))
   router.use('/applications', applicationRoutes(deps))
+  router.use('/public', publicRoutes(deps))
   router.use('/auth', session, authRoutes({ ...deps, requireAuth: auth }))
   router.use('/admin', session, auth, adminRoutes(deps))
   return router

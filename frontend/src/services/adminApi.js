@@ -34,7 +34,11 @@ export const notificationsApi = {
 }
 
 export const coursesApi = crud('/admin/courses')
-export const teachersApi = crud('/admin/teachers')
+export const teachersApi = {
+  ...crud('/admin/teachers'),
+  uploadPhoto: (id, image) => data(http.post(`/admin/teachers/${id}/photo`, { image }, { timeout: 30000 })),
+  removePhoto: (id) => data(http.delete(`/admin/teachers/${id}/photo`)),
+}
 
 export const groupsApi = {
   ...crud('/admin/groups'),
@@ -73,6 +77,28 @@ export const paymentsApi = {
   debtors: (params, config) => data(http.get('/admin/payments/debtors', { params: clean(params), ...config })),
   create: (body) => data(http.post('/admin/payments', body)),
   cancel: (id, reason) => data(http.post(`/admin/payments/${id}/cancel`, { reason })),
+}
+
+export const resultsApi = crud('/admin/results')
+
+export const testimonialsApi = {
+  list: (config) => data(http.get('/admin/testimonials', config)).then((d) => d.items),
+  create: (body) => data(http.post('/admin/testimonials', body)),
+  update: (id, body) => data(http.put(`/admin/testimonials/${id}`, body)),
+  remove: (id) => data(http.delete(`/admin/testimonials/${id}`)),
+}
+
+export const settingsApi = {
+  get: (config) => data(http.get('/admin/settings', config)),
+  updateCenter: (body) => data(http.put('/admin/settings/center', body)).then((d) => d.center),
+  updateSystem: (body) => data(http.put('/admin/settings/system', body)).then((d) => d.system),
+  uploadLogo: (image) => data(http.post('/admin/settings/logo', { image }, { timeout: 30000 })).then((d) => d.center),
+  removeLogo: () => data(http.delete('/admin/settings/logo')).then((d) => d.center),
+}
+
+export const profileApi = {
+  update: (body) => data(http.put('/admin/profile', body)).then((d) => d.admin),
+  changePassword: (body) => data(http.post('/admin/profile/password', body)),
 }
 
 /** A random key for one submission of a form (makes retries safe). */

@@ -51,7 +51,12 @@ export function AuthProvider({ children }) {
     setState({ status: 'anonymous', admin: null, notice: '' })
   }, [])
 
-  const value = useMemo(() => ({ ...state, login, logout }), [state, login, logout])
+  /** After the profile is saved: show the new name and login everywhere. */
+  const updateAdmin = useCallback((admin) => {
+    setState((s) => (s.status === 'authenticated' ? { ...s, admin: { ...s.admin, ...admin } } : s))
+  }, [])
+
+  const value = useMemo(() => ({ ...state, login, logout, updateAdmin }), [state, login, logout, updateAdmin])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

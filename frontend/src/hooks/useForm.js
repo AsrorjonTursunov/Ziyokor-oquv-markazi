@@ -7,12 +7,15 @@ import { getErrorMessage, getFieldErrors } from '../services/http.js'
  *   <Field error={form.errors.name}><Input {...form.field('name')} /></Field>
  *   <form onSubmit={form.handleSubmit(async (values) => api.create(values))}>
  * On failure the API's per-field messages are shown under the fields and the
- * general message is returned in form.error.
+ * general message is returned in form.error. When that message only sums up
+ * field errors, it disappears once every marked field has been corrected.
  */
 export function useForm(initial) {
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState({})
-  const [error, setError] = useState('')
+  // fromFields: the message only sums up the field errors below it.
+  const [general, setGeneral] = useState({ message: '', fromFields: false })
+  const setError = useCallback((message) => setGeneral({ message, fromFields: false }), [])
   const [submitting, setSubmitting] = useState(false)
 
   const set = useCallback((name, value) => {
@@ -34,7 +37,7 @@ export function useForm(initial) {
     const clientErrors = validate?.(values) ?? {}
     if (Object.values(clientErrors).some(Boolean)) {
       setErrors(clientErrors)
-      setError('Belgilangan maydonlarni to‘g‘rilang.')
+      setGeneral({ message: 'Belgilangan maydonlarni to‘g‘rilang.', fromFields: true })
       return undefined
     }
     setSubmitting(true)
@@ -43,8 +46,9 @@ export function useForm(initial) {
     try {
       return await onSubmit(values)
     } catch (err) {
-      setErrors(getFieldErrors(err))
-      setError(getErrorMessage(err))
+      const fieldErrors = getFieldErrors(err)
+      setErrors(fieldErrors)
+      setGeneral({ message: getErrorMessage(err), fromFields: Object.values(fieldErrors).some(Boolean) })
       return undefined
     } finally {
       setSubmitting(false)
@@ -54,8 +58,10 @@ export function useForm(initial) {
   const reset = useCallback((next) => {
     setValues(next)
     setErrors({})
-    setError('')
+    setGeneral({ message: '', fromFields: false })
   }, [])
+
+  const error = general.fromFields && !Object.values(errors).some(Boolean) ? '' : general.message
 
   return { values, set, setValues, field, errors, setErrors, error, setError, submitting, handleSubmit, reset }
 }

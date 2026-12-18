@@ -14,7 +14,7 @@ export function crudRouter(service, { listQuery, optionsQuery, body, extend } = 
   const params = validate(idParams, 'params')
 
   router.get('/', validate(listQuery, 'query'), controller.list)
-  router.get('/options', ...(optionsQuery ? [validate(optionsQuery, 'query')] : []), controller.options)
+  if (service.options) router.get('/options', ...(optionsQuery ? [validate(optionsQuery, 'query')] : []), controller.options)
   extend?.(router, { controller, params })
   router.get('/:id', params, controller.get)
   router.post('/', validate(body), controller.create)

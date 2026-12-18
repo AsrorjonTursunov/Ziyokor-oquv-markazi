@@ -33,6 +33,14 @@ export function createRateLimiters() {
       skipSuccessfulRequests: true,
       handler: respond('Juda ko‘p noto‘g‘ri urinish. 15 daqiqadan so‘ng qayta urinib ko‘ring.', 'LOGIN_RATE_LIMITED'),
     }),
+    // Actions that check the current password (profile, password change).
+    passwordCheck: rateLimit({
+      ...base,
+      windowMs: 15 * 60_000,
+      limit: 10,
+      skipSuccessfulRequests: true,
+      handler: respond('Juda ko‘p noto‘g‘ri urinish. 15 daqiqadan so‘ng qayta urinib ko‘ring.', 'RATE_LIMITED'),
+    }),
     // Brake on distributed guessing against one account from many addresses.
     loginByUsername: rateLimit({
       ...base,

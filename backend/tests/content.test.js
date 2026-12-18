@@ -1,0 +1,246 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { ADMIN, createAdmin, createTestContext, loginAgent } from './helpers.js'
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+
+async function setup(t, { now } = {}) {
+  const uploadDir = mkdtempSync(path.join(tmpdir(), 'ziyokor-uploads-'))
+  const ctx = createTestContext({ env: { UPLOAD_DIR: uploadDir }, now: now ?? (() => new Date('2026-12-18T05:00:00Z')) })
+  t.after(() => {
+    ctx.close()
+    rmSync(uploadDir, { recursive: true, force: true })
+  })
+  await createAdmin(ctx)
+  const agent = await loginAgent(ctx)
+  return { ctx, agent, uploadDir }
+}
+
+async function seedStudent(agent, { name = 'Aziza Karimova', phone = '+998901234567', joined = '2026-12-01' } = {}) {
+  const { body: course } = await agent.post('/api/admin/courses').send({ name: `Ingliz tili ${phone.slice(-4)}`, monthlyPrice: 500000 }).expect(201)
+  const { body: group } = await agent
+    .post('/api/admin/groups')
+    .send({ name: `G-${phone.slice(-4)}`, courseId: course.id, lessonDays: [1, 3, 5], startTime: '14:00', endTime: '15:30', room: phone.slice(-4) })
+    .expect(201)
+  const { body: student } = await agent
+    .post('/api/admin/students')
+    .send({ fullName: name, phone, enrolledDate: joined, enrollment: { groupId: group.id, joinedDate: joined, monthlyFee: 500000 } })
+    .expect(201)
+  return { course, group, student }
+}
+
+test('phase 5 endpoints require a logged-in admin; the website content does not', async (t) => {
+  const { ctx } = await setup(t)
+  const anonymous = ctx.agent()
+  for (const [method, url] of [
+    ['get', '/api/admin/results'], ['post', '/api/admin/results'], ['get', '/api/admin/settings'], ['put', '/api/admin/settings/center'],
+    ['post', '/api/admin/settings/logo'], ['get', '/api/admin/profile'], ['post', '/api/admin/profile/password'], ['get', '/api/admin/testimonials'],
+    ['post', '/api/admin/teachers/1/photo'],
+  ]) {
+    await anonymous[method](url).send({}).expect(401)
+  }
+  await anonymous.get('/api/public/site').expect(200)
+  await anonymous.get('/api/admin/results/options').expect(401)
+})
+
+// ── Results ──────────────────────────────────────────────────────────────────
+
+test('results: validation, filters, editing, profile and the website (short names only)', async (t) => {
+  const { agent, ctx } = await setup(t)
+  const { student } = await seedStudent(agent)
+  const base = { studentId: student.id, examName: 'CEFR Multilevel', examDate: '2026-12-10' }
+
+  assert.ok((await agent.post('/api/admin/results').send(base).expect(400)).body.fields.overall, 'at least one score')
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, examDate: '2026-12-25', overall: 60 }).expect(400)).body.fields.examDate)
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, listening: 101 }).expect(400)).body.fields.listening)
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, reading: 6.55 }).expect(400)).body.fields.reading)
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, cefrLevel: 'D1' }).expect(400)).body.fields.cefrLevel)
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, studentId: 999, overall: 5 }).expect(400)).body.fields.studentId)
+
+  const { body: first } = await agent
+    .post('/api/admin/results')
+    .send({ ...base, listening: 62, reading: 58, writing: 51, speaking: 60, overall: 57.8, cefrLevel: 'B2', note: 'Yaxshi natija' })
+    .expect(201)
+  assert.equal(first.studentName, 'Aziza Karimova')
+  assert.equal(first.isPublic, false)
+  const { body: ielts } = await agent.post('/api/admin/results').send({ ...base, examName: 'IELTS', examDate: '2026-11-20', overall: 6.5, cefrLevel: 'B2' }).expect(201)
+
+  const { body: list } = await agent.get('/api/admin/results?cefr=B2').expect(200)
+  assert.equal(list.total, 2)
+  assert.equal(list.items[0].id, first.id, 'newest exam first')
+  assert.equal(list.levels.B2, 2)
+  assert.equal((await agent.get('/api/admin/results?q=ielts').expect(200)).body.total, 1)
+  assert.equal((await agent.get('/api/admin/results?published=true').expect(200)).body.total, 0)
+  assert.equal((await agent.get('/api/admin/results?from=2026-12-01').expect(200)).body.total, 1)
+
+  // Publishing shows the result on the website with a shortened name and no phone.
+  const { body: published } = await agent.put(`/api/admin/results/${first.id}`).send({ ...base, overall: 57.8, cefrLevel: 'B2', isPublic: true }).expect(200)
+  assert.equal(published.isPublic, true)
+  assert.equal(published.listening, null, 'update replaces all fields')
+  const { body: site } = await ctx.agent().get('/api/public/site').expect(200)
+  assert.deepEqual(site.results.map((r) => [r.name, r.overall, r.cefrLevel]), [['Aziza K.', 57.8, 'B2']])
+  assert.ok(!JSON.stringify(site).includes('901234567'), 'no student phone on the website')
+  assert.ok(!JSON.stringify(site).includes('Karimova'), 'no full student name on the website')
+
+  const { body: profile } = await agent.get(`/api/admin/students/${student.id}`).expect(200)
+  assert.equal(profile.results.length, 2)
+
+  await agent.delete(`/api/admin/results/${ielts.id}`).expect(200)
+  await agent.get(`/api/admin/results/${ielts.id}`).expect(404)
+})
+
+// ── Settings, logo and teacher photos ────────────────────────────────────────
+
+test('settings: nothing invented by default, validation, system settings', async (t) => {
+  const { agent } = await setup(t)
+  const { body: initial } = await agent.get('/api/admin/settings').expect(200)
+  assert.equal(initial.center.name, 'ZIYOKOR')
+  assert.equal(initial.center.phone, '')
+  assert.equal(initial.center.address, '')
+  assert.equal(initial.center.logoUrl, null)
+  assert.deepEqual(initial.system, { dueDay: 10, reminderDaysBefore: 3, showStats: true })
+
+  const bad = await agent.put('/api/admin/settings/center').send({ name: 'Z', phone: '12345', email: 'yo‘q', telegram: 'javascript:alert(1)' }).expect(400)
+  for (const field of ['name', 'phone', 'email', 'telegram']) assert.ok(bad.body.fields[field], field)
+
+  const center = { name: 'ZIYOKOR o‘quv markazi', phone: '+998 90 123 45 67', address: 'Toshkent sh., Chilonzor tumani', hours: 'Du–Sh 09:00–20:00', telegram: '@ziyokor_markaz', instagram: 'https://instagram.com/ziyokor' }
+  const { body: saved } = await agent.put('/api/admin/settings/center').send(center).expect(200)
+  assert.equal(saved.center.phone, '+998901234567')
+  assert.equal(saved.center.telegram, '@ziyokor_markaz')
+  assert.equal(saved.center.email, '')
+
+  assert.ok((await agent.put('/api/admin/settings/system').send({ dueDay: 31, reminderDaysBefore: 3, showStats: true }).expect(400)).body.fields.dueDay)
+  const { body: system } = await agent.put('/api/admin/settings/system').send({ dueDay: 5, reminderDaysBefore: 2, showStats: false }).expect(200)
+  assert.deepEqual(system.system, { dueDay: 5, reminderDaysBefore: 2, showStats: false })
+  const { body: site } = await agent.get('/api/public/site').expect(200)
+  assert.equal(site.center.address, 'Toshkent sh., Chilonzor tumani')
+  assert.equal(site.stats, null, 'statistics hidden')
+})
+
+test('logo and teacher photos: real images only, old files removed, served with safe headers', async (t) => {
+  const { agent, uploadDir } = await setup(t)
+  const files = () => readdirSync(uploadDir).filter((f) => !f.startsWith('.'))
+
+  const svg = `data:image/svg+xml;base64,${Buffer.from('<svg onload="alert(1)"/>').toString('base64')}`
+  assert.ok((await agent.post('/api/admin/settings/logo').send({ image: svg }).expect(400)).body.fields.image)
+  const fake = `data:image/png;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`
+  assert.ok((await agent.post('/api/admin/settings/logo').send({ image: fake }).expect(400)).body.fields.image)
+  const huge = `data:image/png;base64,${Buffer.alloc(1_100_000).toString('base64')}`
+  await agent.post('/api/admin/settings/logo').send({ image: huge }).expect(400)
+  assert.deepEqual(files(), [])
+
+  const { body: first } = await agent.post('/api/admin/settings/logo').send({ image: PNG }).expect(200)
+  assert.match(first.center.logoUrl, /^\/uploads\/logo-[0-9a-f]{18}\.png$/)
+  const served = await agent.get(first.center.logoUrl).expect(200)
+  assert.equal(served.headers['content-type'], 'image/png')
+  assert.equal(served.headers['x-content-type-options'], 'nosniff')
+  assert.match(served.headers['content-security-policy'], /sandbox/)
+  await agent.get('/uploads/logo-000000000000000000.png').expect(404)
+  await agent.get('/uploads/../package.json').expect(404)
+
+  const { body: second } = await agent.post('/api/admin/settings/logo').send({ image: PNG }).expect(200)
+  assert.notEqual(second.center.logoUrl, first.center.logoUrl)
+  assert.deepEqual(files(), [path.basename(second.center.logoUrl)], 'old logo deleted')
+  await agent.delete('/api/admin/settings/logo').expect(200)
+  assert.deepEqual(files(), [])
+
+  // Teacher photo: shown on the website only for public, active teachers.
+  const { body: teacher } = await agent.post('/api/admin/teachers').send({ fullName: 'Dilnoza Rahimova', specialization: 'IELTS', isPublic: false }).expect(201)
+  const { body: withPhoto } = await agent.post(`/api/admin/teachers/${teacher.id}/photo`).send({ image: PNG }).expect(200)
+  assert.match(withPhoto.photoUrl, /^\/uploads\/teacher-/)
+  assert.equal((await agent.get('/api/public/site').expect(200)).body.teachers.length, 0)
+  await agent.put(`/api/admin/teachers/${teacher.id}`).send({ fullName: 'Dilnoza Rahimova', specialization: 'IELTS', isPublic: true }).expect(200)
+  const { body: site } = await agent.get('/api/public/site').expect(200)
+  assert.deepEqual(site.teachers.map((x) => [x.fullName, x.photoUrl]), [['Dilnoza Rahimova', withPhoto.photoUrl]])
+  assert.ok(!('phone' in site.teachers[0]))
+  await agent.delete(`/api/admin/teachers/${teacher.id}`).expect(200)
+  assert.deepEqual(files(), [], 'photo removed with the teacher')
+  await agent.post('/api/admin/teachers/999/photo').send({ image: PNG }).expect(404)
+  assert.deepEqual(files(), [])
+})
+
+// ── Profile and password ─────────────────────────────────────────────────────
+
+test('profile and password change: current password required, other sessions revoked', async (t) => {
+  const { ctx, agent } = await setup(t)
+  const otherDevice = await loginAgent(ctx)
+
+  const { body: named } = await agent.put('/api/admin/profile').send({ fullName: 'Asosiy Admin', username: ADMIN.username }).expect(200)
+  assert.equal(named.admin.fullName, 'Asosiy Admin')
+  assert.ok((await agent.put('/api/admin/profile').send({ fullName: 'Asosiy Admin', username: 'boshqaruvchi' }).expect(400)).body.fields.currentPassword)
+  assert.ok((await agent.put('/api/admin/profile').send({ fullName: 'Asosiy Admin', username: 'boshqaruvchi', currentPassword: 'xato' }).expect(400)).body.fields.currentPassword)
+  assert.ok((await agent.put('/api/admin/profile').send({ fullName: 'Asosiy Admin', username: 'a b' }).expect(400)).body.fields.username)
+  const { body: renamed } = await agent.put('/api/admin/profile').send({ fullName: 'Asosiy Admin', username: 'boshqaruvchi', currentPassword: ADMIN.password }).expect(200)
+  assert.equal(renamed.admin.username, 'boshqaruvchi')
+
+  const change = (body) => agent.post('/api/admin/profile/password').send(body)
+  assert.ok((await change({ currentPassword: 'xato', newPassword: 'Yangi-Kuchli-Parol-77', confirmPassword: 'Yangi-Kuchli-Parol-77' }).expect(400)).body.fields.currentPassword)
+  assert.ok((await change({ currentPassword: ADMIN.password, newPassword: 'Yangi-Kuchli-Parol-77', confirmPassword: 'boshqa' }).expect(400)).body.fields.confirmPassword)
+  assert.ok((await change({ currentPassword: ADMIN.password, newPassword: '123', confirmPassword: '123' }).expect(400)).body.fields.newPassword)
+  assert.ok((await change({ currentPassword: ADMIN.password, newPassword: ADMIN.password, confirmPassword: ADMIN.password }).expect(400)).body.fields.newPassword)
+  await change({ currentPassword: ADMIN.password, newPassword: 'Yangi-Kuchli-Parol-77', confirmPassword: 'Yangi-Kuchli-Parol-77' }).expect(200)
+
+  await agent.get('/api/admin/profile').expect(200)
+  await otherDevice.get('/api/admin/profile').expect(401)
+  const { body: notices } = await agent.get('/api/admin/notifications?type=system').expect(200)
+  assert.equal(notices.items[0].title, 'Parol o‘zgartirildi')
+  await loginAgent(ctx, { username: 'boshqaruvchi', password: 'Yangi-Kuchli-Parol-77' })
+  await ctx.agent().post('/api/auth/login').send({ username: 'boshqaruvchi', password: ADMIN.password }).expect(401)
+})
+
+// ── Testimonials and the website ─────────────────────────────────────────────
+
+test('testimonials and website content: only published and public items', async (t) => {
+  const { agent, ctx } = await setup(t)
+  assert.ok((await agent.post('/api/admin/testimonials').send({ authorName: 'A', text: 'qisqa' }).expect(400)).body.fields.text)
+  const { body: draft } = await agent.post('/api/admin/testimonials').send({ authorName: 'Malika opa', authorRole: 'Ota-ona', text: 'Farzandim ingliz tilini qiziqib o‘rganmoqda.' }).expect(201)
+  const { body: shown } = await agent.post('/api/admin/testimonials').send({ authorName: 'Jasur aka', authorRole: 'Ota-ona', text: 'O‘qituvchilar juda e’tiborli.', isPublished: true }).expect(201)
+  assert.equal((await agent.get('/api/admin/testimonials').expect(200)).body.items.length, 2)
+
+  await agent.post('/api/admin/courses').send({ name: 'Ichki kurs', monthlyPrice: 100000, isPublic: false }).expect(201)
+  await agent.post('/api/admin/courses').send({ name: 'Ingliz tili (CEFR)', description: 'To‘rt ko‘nikma', monthlyPrice: 500000 }).expect(201)
+  const { body: site } = await ctx.agent().get('/api/public/site').expect(200)
+  assert.deepEqual(site.testimonials.map((x) => x.authorName), ['Jasur aka'])
+  assert.deepEqual(site.courses.map((c) => c.name), ['Ingliz tili (CEFR)'])
+  assert.ok(!('monthlyPrice' in site.courses[0]), 'prices are not published')
+  assert.deepEqual(site.stats, { students: 0, teachers: 0, courses: 1, groups: 0 })
+
+  await agent.put(`/api/admin/testimonials/${draft.id}`).send({ authorName: 'Malika opa', text: 'Farzandim ingliz tilini qiziqib o‘rganmoqda.', isPublished: true, sortOrder: 0 }).expect(200)
+  await agent.delete(`/api/admin/testimonials/${shown.id}`).expect(200)
+  assert.deepEqual((await ctx.agent().get('/api/public/site').expect(200)).body.testimonials.map((x) => x.authorName), ['Malika opa'])
+})
+
+// ── Automatic notifications ──────────────────────────────────────────────────
+
+test('reminders: one notice before the payment day and one after it, never repeated', async (t) => {
+  let now = new Date('2026-12-06T05:00:00Z')
+  const { ctx, agent } = await setup(t, { now: () => now })
+  await seedStudent(agent, { name: 'Ali Valiyev', phone: '+998901112233' })
+  const { student: paid } = await seedStudent(agent, { name: 'Vali Aliyev', phone: '+998901112244' })
+  await agent.post('/api/admin/payments').send({ studentId: paid.id, amount: 500000, paidDate: '2026-12-05', method: 'cash', idempotencyKey: 'reminder-test-key-0001' }).expect(201)
+  const reminders = ctx.services.reminders
+  const notices = (type) => ctx.db.prepare('SELECT * FROM notifications WHERE type = ?').all(type)
+
+  // Payment day 10, reminder 3 days before: nothing on the 6th.
+  assert.deepEqual(reminders.run(), [])
+  now = new Date('2026-12-07T05:00:00Z')
+  assert.deepEqual(reminders.run(), ['payment_due'])
+  assert.deepEqual(reminders.run(), [], 'not repeated')
+  assert.match(notices('payment_due')[0].message, /^1 nafar o‘quvchi dekabr oyi uchun/)
+  assert.equal(notices('payment_due')[0].link, '/admin/payments?tab=debtors')
+
+  now = new Date('2026-12-10T05:00:00Z')
+  assert.deepEqual(reminders.run(), ['debt'])
+  assert.deepEqual(reminders.run(), [])
+  const [debt] = notices('debt')
+  assert.equal(debt.priority, 'high')
+  assert.match(debt.message, /1 nafar o‘quvchining qarzi bor, jami 500 000 so‘m/)
+
+  const { body: list } = await agent.get('/api/admin/notifications?type=debt').expect(200)
+  assert.equal(list.items.length, 1)
+  assert.equal(list.unreadByType.debt, 1)
+  assert.equal(list.unreadByType.payment_due, 1)
+})
