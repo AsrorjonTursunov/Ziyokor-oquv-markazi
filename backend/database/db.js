@@ -1,11 +1,17 @@
 import Database from 'better-sqlite3'
-import { fileURLToPath } from 'url'
-const db = new Database(fileURLToPath(new URL('./ziyokor.db', import.meta.url)))
-db.pragma('journal_mode = WAL')
-db.pragma('foreign_keys = ON')
-db.exec(`CREATE TABLE IF NOT EXISTS applications(
-  id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, course TEXT NOT NULL, note TEXT,
-  status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','review','accepted','rejected')),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-CREATE INDEX IF NOT EXISTS idx_app_phone ON applications(phone, created_at);`)
-export default db
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+
+/**
+ * Opens the SQLite database with the settings every connection needs.
+ * The caller owns the connection and must close it on shutdown.
+ */
+export function openDatabase(file) {
+  if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true })
+  const db = new Database(file)
+  db.pragma('journal_mode = WAL') // readers never block the writer
+  db.pragma('foreign_keys = ON') // enforce relations between tables
+  db.pragma('busy_timeout = 5000') // wait instead of failing when the file is briefly locked
+  db.pragma('synchronous = NORMAL') // safe with WAL, much faster than FULL
+  return db
+}

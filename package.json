@@ -1,7 +1,12 @@
 {
   "private": true,
   "scripts": {
-    "dev": "concurrently -n api,web \"npm start --prefix backend\" \"npm run dev --prefix frontend\""
+    "dev": "concurrently -n api,web -c green,yellow \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix frontend",
+    "start": "npm start --prefix backend",
+    "test": "npm test --prefix backend",
+    "create-admin": "npm run create-admin --prefix backend",
+    "reset-admin-password": "npm run reset-admin-password --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"
