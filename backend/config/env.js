@@ -112,6 +112,8 @@ export function createConfig(env = {}) {
     host: read('HOST') ?? '127.0.0.1',
     dbPath: resolvePath(read('DB_PATH') ?? 'database/ziyokor.db'),
     backupDir: resolvePath(read('BACKUP_DIR') ?? 'backups'),
+    // Nightly backups kept by "npm run backup"; older ones are deleted.
+    backupKeep: int('BACKUP_KEEP', 30, { min: 1, max: 365 }),
     // Logo and teacher photos uploaded in the admin panel (served at /uploads).
     uploadDir: resolvePath(read('UPLOAD_DIR') ?? 'uploads'),
     sessionSecrets,

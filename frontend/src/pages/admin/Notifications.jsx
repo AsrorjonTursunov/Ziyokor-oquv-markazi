@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { Bell, BellOff, CheckCheck, ExternalLink, HandCoins, Inbox, Mail, MailOpen, ShieldAlert, UserPlus, Wallet } from 'lucide-react'
 import { notificationsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import {
   Banknote, CalendarCheck, CalendarX, Clock, GraduationCap, HandCoins, Layers, Presentation, Receipt,
   Tag, UserCheck, UserMinus, UserPlus, UsersRound,

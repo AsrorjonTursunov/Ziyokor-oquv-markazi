@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTabParam } from '../../hooks/useTabParam.js'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router'
 import {
   Award, Ban, Banknote, CalendarCheck, CalendarDays, HandCoins, LogOut, Pencil, Phone, Power, SlidersHorizontal, Trash2, UserPlus, UsersRound, Wallet,
 } from 'lucide-react'

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { CalendarCheck, CalendarX, CheckCheck, ChevronLeft, ChevronRight, Save, Trash2, UsersRound } from 'lucide-react'
 import { attendanceApi, groupsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

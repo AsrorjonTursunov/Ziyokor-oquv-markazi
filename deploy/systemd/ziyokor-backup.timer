@@ -1,0 +1,17 @@
+# ZIYOKOR: har kuni tunda zaxira nusxa.
+# Serverdagi joyi: /etc/systemd/system/ziyokor-backup.timer
+#   Yoqish:   sudo systemctl daemon-reload && sudo systemctl enable --now ziyokor-backup.timer
+#   Jadval:   systemctl list-timers ziyokor-backup.timer
+# Vaqt serverning vaqt mintaqasi bo'yicha (sudo timedatectl set-timezone Asia/Tashkent).
+
+[Unit]
+Description=ZIYOKOR: har kuni tungi zaxira nusxa
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=10min
+# Server o'sha paytda o'chiq bo'lsa, yoqilgach darhol bajariladi.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

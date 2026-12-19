@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router'
 import { CalendarDays, Pencil, Phone, Trash2, UserRound, UsersRound } from 'lucide-react'
 import { teachersApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

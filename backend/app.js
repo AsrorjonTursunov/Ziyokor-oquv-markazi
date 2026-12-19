@@ -44,8 +44,10 @@ const noStore = (req, res, next) => {
   next()
 }
 
-// Request bodies are small JSON, except resized images (logo, teacher photos).
-const IMAGE_ROUTES = /^\/admin\/(?:settings\/logo|teachers\/\d+\/photo)$/
+// Request bodies are small JSON, except images sent as data URLs: the logo, the
+// centre photo, teacher photos and certificates. The browser resizes them first,
+// but a 1600 px photo is still several hundred kilobytes.
+const IMAGE_ROUTES = /^\/admin\/(?:settings\/(?:logo|photo)|teachers\/\d+\/photo|results\/\d+\/certificate)$/
 const smallJson = express.json({ limit: '100kb' })
 const imageJson = express.json({ limit: '1500kb' })
 const jsonBody = (req, res, next) => (IMAGE_ROUTES.test(req.path) ? imageJson : smallJson)(req, res, next)

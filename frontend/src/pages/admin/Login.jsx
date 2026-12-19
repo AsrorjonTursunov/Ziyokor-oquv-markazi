@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router'
 import { ArrowLeft, Lock, User } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { getErrorMessage, getFieldErrors } from '../../services/http.js'

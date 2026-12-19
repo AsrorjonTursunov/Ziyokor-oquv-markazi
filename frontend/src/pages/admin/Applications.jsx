@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Inbox, Phone, Trash2, UserPlus } from 'lucide-react'
 import { applicationsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

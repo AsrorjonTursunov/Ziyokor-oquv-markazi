@@ -365,3 +365,27 @@ test('reminders: one notice before the payment day and one after it, never repea
   assert.equal(list.unreadByType.debt, 1)
   assert.equal(list.unreadByType.payment_due, 1)
 })
+
+test('every image upload accepts a full-size photo (up to 1 MB), and larger bodies are refused', async (t) => {
+  const { agent } = await setup(t)
+  // A real PNG signature followed by ~900 KB of data: the size of a 1600 px photo.
+  const bytes = Buffer.alloc(900_000, 7)
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(bytes)
+  const big = `data:image/png;base64,${bytes.toString('base64')}`
+  assert.ok(big.length > 1_100_000 && big.length < 1_350_000, 'same range the browser resizer allows')
+
+  const { student } = await seedStudent(agent)
+  const { body: result } = await agent.post('/api/admin/results').send({ studentId: student.id, examName: 'IELTS', examDate: '2026-12-05', overall: 7 }).expect(201)
+  const { body: teacher } = await agent.post('/api/admin/teachers').send({ fullName: 'Sinov O‘qituvchi', phone: '+998901112233' }).expect(201)
+  const routes = ['/api/admin/settings/logo', '/api/admin/settings/photo', `/api/admin/teachers/${teacher.id}/photo`, `/api/admin/results/${result.id}/certificate`]
+  for (const route of routes) {
+    const res = await agent.post(route).send({ image: big })
+    assert.equal(res.status, 200, `${route}: ${res.status} ${JSON.stringify(res.body)}`)
+  }
+
+  // Over the image limit: refused before it reaches the handler.
+  const huge = `data:image/png;base64,${Buffer.alloc(1_200_000, 7).toString('base64')}`
+  assert.equal((await agent.post(routes[3]).send({ image: huge }).expect(413)).body.code, 'PAYLOAD_TOO_LARGE')
+  // Every other route keeps the small limit.
+  assert.equal((await agent.post('/api/admin/courses').send({ name: 'x'.repeat(200_000), monthlyPrice: 1 }).expect(413)).body.code, 'PAYLOAD_TOO_LARGE')
+})

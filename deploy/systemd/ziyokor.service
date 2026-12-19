@@ -1,0 +1,44 @@
+# ZIYOKOR: Node.js ilovasi.
+# Serverdagi joyi: /etc/systemd/system/ziyokor.service
+#   Yoqish:  sudo systemctl daemon-reload && sudo systemctl enable --now ziyokor
+#   Holati:  systemctl status ziyokor
+#   Loglar:  journalctl -u ziyokor -f
+
+[Unit]
+Description=ZIYOKOR o'quv markazi (Node.js)
+After=network.target
+
+[Service]
+Type=simple
+User=ziyokor
+Group=ziyokor
+WorkingDirectory=/opt/ziyokor/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+# server.js ochiq so'rovlarni tugatib, bazani 10 soniya ichida yopadi.
+TimeoutStopSec=20
+
+# Himoya: ilova faqat /var/lib/ziyokor (baza, rasmlar, zaxira nusxalar) ga yoza oladi.
+# Kod (/opt/ziyokor) va tizimning qolgan qismi unga faqat o'qish uchun ochiq.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ziyokor
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

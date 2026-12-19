@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { Plus, UsersRound } from 'lucide-react'
 import { coursesApi, groupsApi, teachersApi } from '../../services/adminApi.js'
 import { useApi } from '../../hooks/useApi.js'

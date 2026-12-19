@@ -6,7 +6,9 @@
     "start": "npm start --prefix backend",
     "test": "npm test --prefix backend",
     "create-admin": "npm run create-admin --prefix backend",
-    "reset-admin-password": "npm run reset-admin-password --prefix backend"
+    "reset-admin-password": "npm run reset-admin-password --prefix backend",
+    "backup": "npm run backup --prefix backend",
+    "restore": "npm run restore --prefix backend --"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

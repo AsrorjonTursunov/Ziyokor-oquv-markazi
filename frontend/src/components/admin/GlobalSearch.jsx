@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { BookOpen, GraduationCap, Inbox, LoaderCircle, Presentation, Search, SearchX, UsersRound, X } from 'lucide-react'
 import { searchApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

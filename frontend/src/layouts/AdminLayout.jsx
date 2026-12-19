@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router'
 import Sidebar from '../components/admin/Sidebar.jsx'
 import Header from '../components/admin/Header.jsx'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'

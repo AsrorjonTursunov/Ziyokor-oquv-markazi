@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ChartCard } from './charts/ChartCard.jsx'
 import { ColumnChart, RankedBars, TrendChart } from './charts/LazyCharts.jsx'
 import {

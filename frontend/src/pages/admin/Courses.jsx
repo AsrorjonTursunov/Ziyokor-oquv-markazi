@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router'
 import { BookOpen, Pencil, Plus, Trash2, UsersRound } from 'lucide-react'
 import { coursesApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

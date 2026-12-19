@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight, RefreshCw, WifiOff } from 'lucide-react'
 import { useShowMore } from '../../hooks/useShowMore.js'
 import { teacherPhotos } from '../../utils/site.js'

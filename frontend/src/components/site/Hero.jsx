@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight, Clock, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { centerTitle, formatPhone } from '../../utils/site.js'
 import { QuickApply } from './QuickApply.jsx'

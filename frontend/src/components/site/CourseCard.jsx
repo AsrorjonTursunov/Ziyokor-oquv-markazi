@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight, CalendarDays, Clock } from 'lucide-react'
 import { reveal } from '../../hooks/useReveal.js'
 import { courseIcon } from '../../utils/courseIcon.js'

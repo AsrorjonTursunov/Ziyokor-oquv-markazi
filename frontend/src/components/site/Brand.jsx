@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 /** The centre's uploaded logo, or the ZIYOKOR wordmark in gold capitals. */
 export function Logo({ center, to = '/', className = '' }) {

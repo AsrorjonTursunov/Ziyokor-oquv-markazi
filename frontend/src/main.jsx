@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router'
 // Self-hosted fonts: no third-party requests, and allowed by the Content Security Policy.
 import '@fontsource/literata/500.css'
 import '@fontsource/literata/700.css'

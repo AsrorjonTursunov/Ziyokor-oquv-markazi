@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router'
 import { GraduationCap, Plus } from 'lucide-react'
 import { coursesApi, groupsApi, studentsApi } from '../../services/adminApi.js'
 import { useApi } from '../../hooks/useApi.js'

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router'
 import './styles/ui.css'
 import './styles/admin.css'
 import { AuthProvider } from './context/AuthContext.jsx'

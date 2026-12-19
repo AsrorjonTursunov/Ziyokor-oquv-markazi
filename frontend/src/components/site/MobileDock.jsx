@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { ArrowRight, Phone } from 'lucide-react'
 import { contactInfo } from '../../utils/site.js'
 

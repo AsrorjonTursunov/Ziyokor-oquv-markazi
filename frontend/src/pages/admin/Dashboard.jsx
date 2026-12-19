@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router'
 import {
   Banknote, BellOff, CalendarDays, CheckCheck, Clock, GraduationCap,
   HandCoins, Inbox, MapPin, Presentation, RefreshCw, UserCheck, UsersRound,

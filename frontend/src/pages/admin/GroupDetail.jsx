@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Banknote, CalendarCheck, CalendarClock, LogOut, Pencil, SlidersHorizontal, Trash2, UserPlus, UsersRound } from 'lucide-react'
 import { groupsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'

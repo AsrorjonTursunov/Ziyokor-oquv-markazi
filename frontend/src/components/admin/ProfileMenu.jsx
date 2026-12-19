@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ChevronDown, ExternalLink, LogOut, Settings } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useDismiss } from '../../hooks/useDismiss.js'

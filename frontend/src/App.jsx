@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router'
 import PublicLayout from './layouts/PublicLayout.jsx'
 import Home from './pages/Home.jsx'
 import CourseDetail from './pages/CourseDetail.jsx'

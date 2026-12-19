@@ -1,0 +1,36 @@
+# ZIYOKOR: zaxira nusxa (baza va rasmlar). ziyokor-backup.timer uni har kuni ishga tushiradi.
+# Serverdagi joyi: /etc/systemd/system/ziyokor-backup.service
+#   Qo'lda ishga tushirish:  sudo systemctl start ziyokor-backup
+#   Natija:                  journalctl -u ziyokor-backup -n 20
+
+[Unit]
+Description=ZIYOKOR zaxira nusxasi (baza va rasmlar)
+
+[Service]
+Type=oneshot
+User=ziyokor
+Group=ziyokor
+WorkingDirectory=/opt/ziyokor/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node scripts/backup.js
+# Saytdagi foydalanuvchilarga xalaqit bermasligi uchun past ustuvorlik bilan ishlaydi.
+Nice=10
+IOSchedulingClass=idle
+
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ziyokor
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native

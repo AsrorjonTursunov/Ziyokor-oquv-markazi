@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { ADMIN_NAV } from '../../layouts/adminNav.js'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router'
 import { Ban, Banknote, CalendarDays, HandCoins, Plus, Users, Wallet } from 'lucide-react'
 import { paymentsApi } from '../../services/adminApi.js'
 import { useApi } from '../../hooks/useApi.js'

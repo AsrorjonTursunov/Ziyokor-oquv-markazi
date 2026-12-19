@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, Phone, RefreshCw, UserRound, Wallet } from 'lucide-react'
 import { useSite } from '../context/SiteContext.jsx'
 import { useCourseChoice } from '../hooks/useCourseChoice.js'

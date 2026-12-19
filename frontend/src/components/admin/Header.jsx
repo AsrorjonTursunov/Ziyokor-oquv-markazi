@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { LogOut, Menu } from 'lucide-react'
 import { findNavItem } from '../../layouts/adminNav.js'
 import { useAuth } from '../../context/AuthContext.jsx'

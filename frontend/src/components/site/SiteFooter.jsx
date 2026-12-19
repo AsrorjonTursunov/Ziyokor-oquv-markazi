@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight, ArrowUp, Clock, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react'
 import { contactInfo, courseHref, formatPhone } from '../../utils/site.js'
 import { Logo, WoodWall } from './Brand.jsx'

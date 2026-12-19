@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowLeft, SearchX } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
