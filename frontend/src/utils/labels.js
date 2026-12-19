@@ -75,6 +75,33 @@ export const PAYMENT_STATUS = {
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
+/** Result types: since 2026-12-19 national certificates and other results too, not only CEFR. */
+export const EXAM_TYPES = [
+  { value: 'cefr', label: 'CEFR (Multilevel)', short: 'CEFR' },
+  { value: 'ielts', label: 'IELTS', short: 'IELTS' },
+  { value: 'milliy', label: 'Milliy sertifikat', short: 'Milliy sertifikat' },
+  { value: 'other', label: 'Boshqa', short: 'Boshqa yutuq' },
+]
+export const examTypeLabel = (type) => EXAM_TYPES.find((t) => t.value === type)?.short ?? 'Boshqa yutuq'
+
+/** National certificate grades, highest first. */
+export const NATIONAL_GRADES = ['A+', 'A', 'B+', 'B', 'C+', 'C']
+
+/** Suggestions for the subject field only: any subject can be typed. */
+export const SUBJECT_SUGGESTIONS = [
+  'Matematika', 'Ona tili va adabiyot', 'O‘zbekiston tarixi', 'Ingliz tili', 'Rus tili',
+  'Biologiya', 'Kimyo', 'Fizika', 'Geografiya', 'Huquq',
+]
+
+/** What a result is about: "Milliy sertifikat · Matematika", or its own name for other results. */
+export function resultTitle(r) {
+  if (r.examType === 'other') return [r.examName || 'Yutuq', r.subject].filter(Boolean).join(' · ')
+  return [r.examName || examTypeLabel(r.examType), r.subject].filter(Boolean).join(' · ')
+}
+
+/** The headline mark of a result: CEFR level, national grade, or the overall score. */
+export const resultMark = (r) => r.cefrLevel || r.grade || null
+
 /** The four skills of an exam result (TZ §14). */
 export const SKILLS = [
   { key: 'listening', label: 'Listening' },

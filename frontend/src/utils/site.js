@@ -112,6 +112,9 @@ export const mapHref = (place) => `https://www.google.com/maps/search/?api=1&que
 /** The embedded map (allowed by the site's Content Security Policy: frame-src www.google.com). */
 export const mapEmbedSrc = (place) => `https://www.google.com/maps?q=${encodeURIComponent(place)}&z=16&hl=uz&output=embed`
 
+/** Teacher id → published photo, for the small portraits on course cards. */
+export const teacherPhotos = (teachers = []) => Object.fromEntries(teachers.filter((t) => t.photoUrl).map((t) => [t.id, t.photoUrl]))
+
 /** Contact details the admin has filled in; `any` is false when there is nothing to show. */
 export function contactInfo(center) {
   const phones = [center.phone, center.phone2].filter(Boolean)

@@ -11,7 +11,7 @@ const STEPS = ['Ariza qoldirasiz', 'Siz bilan bog‘lanamiz', 'Mos kurs va guruh
 /** The application section, set on the walnut wall from the centre's reception. */
 export function Apply({ courses, course, onCourseChange, phone, title = 'Kursga yozilish' }) {
   return (
-    <section id="ariza" className="apply" aria-labelledby="ariza-title">
+    <section id="ariza" className="apply" aria-labelledby="ariza-title" data-dock-hide="">
       <WoodWall className="apply__wall" />
       <div className="wrap apply__grid">
         <div className="apply__intro" {...reveal()}>

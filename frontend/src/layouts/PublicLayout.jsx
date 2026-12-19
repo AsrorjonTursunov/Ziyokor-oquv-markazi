@@ -5,7 +5,8 @@ import { SiteProvider, useSite } from '../context/SiteContext.jsx'
 import { useReveal } from '../hooks/useReveal.js'
 import { useScrollToHash } from '../hooks/useScrollToHash.js'
 import { contactInfo, siteSections } from '../utils/site.js'
-import { SiteHeader } from '../components/site/SiteHeader.jsx'
+import { InfoBar, SiteHeader } from '../components/site/SiteHeader.jsx'
+import { MobileDock } from '../components/site/MobileDock.jsx'
 import { SiteFooter } from '../components/site/SiteFooter.jsx'
 
 /** The public website (TZ §4). Styles live in site.css, scoped to .site. */
@@ -25,6 +26,7 @@ function Site() {
   const { pathname } = useLocation()
   const rootRef = useRef(null)
   const sections = siteSections(site)
+  const applyTo = `${hasForm(pathname) ? pathname : '/'}#ariza`
   useReveal(rootRef)
   useScrollToHash()
   useOrganizationData(site.center, status)
@@ -34,7 +36,8 @@ function Site() {
       <a className="skip-link" href="#main">
         Asosiy mazmunga o‘tish
       </a>
-      <SiteHeader center={site.center} sections={sections} applyTo={`${hasForm(pathname) ? pathname : '/'}#ariza`} />
+      <InfoBar center={site.center} />
+      <SiteHeader center={site.center} sections={sections} applyTo={applyTo} />
       {status === 'offline' && (
         <div className="offline-bar" role="status">
           <div className="wrap">
@@ -52,7 +55,8 @@ function Site() {
           <Outlet />
         </div>
       </main>
-      <SiteFooter center={site.center} sections={sections} courses={site.courses} />
+      <SiteFooter center={site.center} sections={sections} courses={site.courses} applyTo={applyTo} />
+      <MobileDock center={site.center} applyTo={applyTo} />
     </div>
   )
 }

@@ -93,7 +93,7 @@ export function createStudentService({ db, billing, enrollments, notifications, 
              c.name AS course_name, g.name AS group_name
       FROM charges ch JOIN courses c ON c.id = ch.course_id LEFT JOIN groups g ON g.id = ch.group_id
       WHERE ch.student_id = ?`),
-    results: db.prepare(`SELECT id, exam_name, exam_date, listening, reading, writing, speaking, overall, cefr_level, note, is_public, certificate_path
+    results: db.prepare(`SELECT id, exam_type, exam_name, subject, exam_date, listening, reading, writing, speaking, overall, cefr_level, grade, note, is_public, certificate_path
       FROM results WHERE student_id = ? ORDER BY exam_date DESC, id DESC`),
     insert: db.prepare(`INSERT INTO students (full_name, phone, parent_name, parent_phone, birth_date, enrolled_date, notes)
       VALUES (@fullName, @phone, @parentName, @parentPhone, @birthDate, @enrolledDate, @notes)`),
@@ -194,7 +194,9 @@ export function createStudentService({ db, billing, enrollments, notifications, 
       schedule: schedule.rows,
       results: statements.results.all(id).map((r) => ({
         id: r.id,
+        examType: r.exam_type,
         examName: r.exam_name,
+        subject: r.subject,
         examDate: r.exam_date,
         listening: r.listening,
         reading: r.reading,
@@ -202,6 +204,7 @@ export function createStudentService({ db, billing, enrollments, notifications, 
         speaking: r.speaking,
         overall: r.overall,
         cefrLevel: r.cefr_level,
+        grade: r.grade,
         note: r.note,
         isPublic: r.is_public === 1,
         certificateUrl: r.certificate_path ?? null,

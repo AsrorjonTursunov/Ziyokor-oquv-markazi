@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, RefreshCw, WifiOff } from 'lucide-react'
 import { useShowMore } from '../../hooks/useShowMore.js'
+import { teacherPhotos } from '../../utils/site.js'
 import { CourseCard, CourseCardSkeleton } from './CourseCard.jsx'
 import { MoreButton, Section } from './Section.jsx'
 
@@ -9,8 +10,9 @@ import { MoreButton, Section } from './Section.jsx'
  * cannot be reached, the static list stays with a "try again" notice; with no
  * published courses, a short note points to the application form.
  */
-export function Courses({ courses, status, onRetry, onChoose }) {
+export function Courses({ courses, teachers, status, onRetry, onChoose }) {
   const more = useShowMore(courses, 6)
+  const photos = teacherPhotos(teachers)
   return (
     <Section
       id="kurslar"
@@ -47,7 +49,7 @@ export function Courses({ courses, status, onRetry, onChoose }) {
         <>
           <ul className="cards cards--3" id="course-list">
             {more.visible.map((c, i) => (
-              <CourseCard key={c.id ?? c.name} course={c} index={i} onChoose={onChoose} />
+              <CourseCard key={c.id ?? c.name} course={c} index={i} onChoose={onChoose} photos={photos} />
             ))}
           </ul>
           <MoreButton more={more} label="Barcha kurslar" controls="course-list" />

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import Database from 'better-sqlite3'
@@ -53,6 +53,32 @@ test('stage-1 database is upgraded without losing applications, with a backup fi
     const copy = new Database(path.join(dir, 'backups', backups[0]), { readonly: true })
     assert.equal(copy.prepare('SELECT course FROM applications').pluck().get(), 'Ingliz tili (CEFR)')
     copy.close()
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('existing results get their exam type from their name or CEFR level (migration 006)', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ziyokor-mig-'))
+  try {
+    // A database as it was before 006: migrations 001–005 only.
+    for (const m of listMigrations().filter((m) => m.version <= 5)) copyFileSync(m.file, path.join(dir, path.basename(m.file)))
+    const db = openDatabase(':memory:')
+    runMigrations(db, { dir })
+    db.exec(`
+      INSERT INTO students (id, full_name, phone, enrolled_date) VALUES (1, 'Ali Valiyev', '+998901112233', '2026-12-01');
+      INSERT INTO results (student_id, exam_name, exam_date, overall, cefr_level) VALUES
+        (1, 'CEFR Multilevel', '2026-12-01', 57, 'B2'),
+        (1, 'IELTS', '2026-12-02', 6.5, 'B2'),
+        (1, 'Ichki imtihon', '2026-12-03', 40, 'B1'),
+        (1, 'Milliy sertifikat', '2026-12-04', 61, NULL),
+        (1, 'Olimpiada', '2026-12-05', 90, NULL);
+    `)
+    assert.deepEqual(runMigrations(db).map((m) => m.version), [6])
+    assert.deepEqual(db.prepare('SELECT exam_type FROM results ORDER BY exam_date').pluck().all(), ['cefr', 'ielts', 'cefr', 'milliy', 'other'])
+    assert.throws(() => db.exec("UPDATE results SET grade = 'D' WHERE id = 1"), /CHECK/)
+    assert.throws(() => db.exec("UPDATE results SET exam_type = 'toefl' WHERE id = 1"), /CHECK/)
+    db.close()
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

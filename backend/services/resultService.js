@@ -7,7 +7,9 @@ const toResult = (r) => ({
   studentId: r.student_id,
   studentName: r.student_name,
   studentPhone: r.student_phone,
+  examType: r.exam_type,
   examName: r.exam_name,
+  subject: r.subject,
   examDate: r.exam_date,
   listening: r.listening,
   reading: r.reading,
@@ -15,6 +17,7 @@ const toResult = (r) => ({
   speaking: r.speaking,
   overall: r.overall,
   cefrLevel: r.cefr_level,
+  grade: r.grade,
   note: r.note,
   isPublic: r.is_public === 1,
   certificateUrl: r.certificate_path ?? null,
@@ -27,6 +30,7 @@ const SELECT = `SELECT r.*, s.full_name AS student_name, s.phone AS student_phon
 
 const FILTER = `WHERE (@q = '' OR s.full_name LIKE @like ESCAPE '\\' OR r.exam_name LIKE @like ESCAPE '\\' OR ${phoneMatches('s.phone')})
   AND (@studentId IS NULL OR r.student_id = @studentId)
+  AND (@type IS NULL OR r.exam_type = @type)
   AND (@cefr IS NULL OR r.cefr_level = @cefr)
   AND (@published = 0 OR r.is_public = 1)
   AND (@from IS NULL OR r.exam_date >= @from)
@@ -48,11 +52,11 @@ export function createResultService({ db, clock, uploads }) {
     count: db.prepare(`SELECT COUNT(*) FROM results r JOIN students s ON s.id = r.student_id ${FILTER}`).pluck(),
     levels: db.prepare(`SELECT cefr_level AS level, COUNT(*) AS total FROM results
       WHERE cefr_level IS NOT NULL GROUP BY cefr_level`),
-    insert: db.prepare(`INSERT INTO results (student_id, exam_name, exam_date, listening, reading, writing, speaking, overall, cefr_level, note, is_public)
-      VALUES (@studentId, @examName, @examDate, @listening, @reading, @writing, @speaking, @overall, @cefrLevel, @note, @isPublic)`),
-    update: db.prepare(`UPDATE results SET student_id = @studentId, exam_name = @examName, exam_date = @examDate,
-        listening = @listening, reading = @reading, writing = @writing, speaking = @speaking, overall = @overall,
-        cefr_level = @cefrLevel, note = @note, is_public = @isPublic, updated_at = CURRENT_TIMESTAMP
+    insert: db.prepare(`INSERT INTO results (student_id, exam_type, exam_name, subject, exam_date, listening, reading, writing, speaking, overall, cefr_level, grade, note, is_public)
+      VALUES (@studentId, @examType, @examName, @subject, @examDate, @listening, @reading, @writing, @speaking, @overall, @cefrLevel, @grade, @note, @isPublic)`),
+    update: db.prepare(`UPDATE results SET student_id = @studentId, exam_type = @examType, exam_name = @examName, subject = @subject,
+        exam_date = @examDate, listening = @listening, reading = @reading, writing = @writing, speaking = @speaking, overall = @overall,
+        cefr_level = @cefrLevel, grade = @grade, note = @note, is_public = @isPublic, updated_at = CURRENT_TIMESTAMP
       WHERE id = @id`),
     remove: db.prepare('DELETE FROM results WHERE id = ?'),
     setCertificate: db.prepare('UPDATE results SET certificate_path = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'),
@@ -82,6 +86,7 @@ export function createResultService({ db, clock, uploads }) {
       const params = {
         ...searchParams(query.q),
         studentId: query.studentId ?? null,
+        type: query.type ?? null,
         cefr: query.cefr ?? null,
         published: query.published ? 1 : 0,
         from: query.from ?? null,
@@ -130,12 +135,14 @@ export function createResultService({ db, clock, uploads }) {
       return get(id)
     },
 
-    /** Published results for the website, with shortened names. */
-    published(limit = 12) {
+    /** Published results for the website, with shortened names (the site groups them by type). */
+    published(limit = 24) {
       return statements.published.all(limit).map((r) => ({
         id: r.id,
         name: publicName(r.student_name),
+        examType: r.exam_type,
         examName: r.exam_name,
+        subject: r.subject,
         examDate: r.exam_date,
         listening: r.listening,
         reading: r.reading,
@@ -143,6 +150,7 @@ export function createResultService({ db, clock, uploads }) {
         speaking: r.speaking,
         overall: r.overall,
         cefrLevel: r.cefr_level,
+        grade: r.grade,
         certificateUrl: r.certificate_path ?? null,
       }))
     },

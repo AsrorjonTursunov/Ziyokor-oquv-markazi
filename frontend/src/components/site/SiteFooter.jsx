@@ -1,22 +1,38 @@
 import { Link } from 'react-router-dom'
-import { ArrowUp, Instagram, Send } from 'lucide-react'
+import { ArrowRight, ArrowUp, Clock, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react'
 import { contactInfo, courseHref, formatPhone } from '../../utils/site.js'
 import { Logo, WoodWall } from './Brand.jsx'
 
-const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 
 /**
- * Site footer: brand, sections, courses, contacts and social links. When no contact
- * details are filled in yet, it carries the "aloqa" anchor, so the menu link still
- * leads somewhere.
+ * Site footer: a short call to action, then brand, sections, courses, contacts and
+ * social links. When no contact details are filled in yet, it carries the "aloqa"
+ * anchor, so the menu link still leads somewhere. `applyTo` is the form to open.
  */
-export function SiteFooter({ center, sections, courses }) {
+export function SiteFooter({ center, sections, courses, applyTo = '/#ariza' }) {
   const { phones, telegram, instagram, any } = contactInfo(center)
   const year = new Date().getFullYear()
   const listed = courses.filter((c) => c.id).slice(0, 6)
   return (
-    <footer className="footer" id={any ? undefined : 'aloqa'}>
+    <footer className="footer" id={any ? undefined : 'aloqa'} data-dock-hide="">
       <WoodWall panels={8} className="footer__edge" />
+      <div className="wrap footer__cta">
+        <div>
+          <p className="footer__cta-title">Savollaringiz bormi?</p>
+          <p className="footer__cta-text">Bepul konsultatsiyada sizga mos kurs va guruhni birga tanlaymiz.</p>
+        </div>
+        <div className="footer__cta-actions">
+          {phones[0] && (
+            <a className="footer__cta-phone" href={`tel:${phones[0]}`}>
+              <Phone size={18} aria-hidden="true" /> {formatPhone(phones[0])}
+            </a>
+          )}
+          <Link className="btn btn--gold" to={applyTo}>
+            Ariza qoldirish <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <Logo center={center} />
@@ -62,23 +78,32 @@ export function SiteFooter({ center, sections, courses }) {
           </nav>
         )}
         {any && (
-          <div className="footer__col">
+          <div className="footer__col footer__contacts">
             <h2>Aloqa</h2>
             <ul>
-              {center.address && <li>{center.address}</li>}
-              {center.hours && <li>{center.hours}</li>}
+              {center.address && (
+                <li>
+                  <MapPin size={17} aria-hidden="true" /> <span>{center.address}</span>
+                </li>
+              )}
+              {center.hours && (
+                <li>
+                  <Clock size={17} aria-hidden="true" /> <span>{center.hours}</span>
+                </li>
+              )}
               {phones.map((p) => (
                 <li key={p}>
-                  <a href={`tel:${p}`}>{formatPhone(p)}</a>
+                  <Phone size={17} aria-hidden="true" /> <a href={`tel:${p}`}>{formatPhone(p)}</a>
                 </li>
               ))}
               {center.email && (
                 <li>
-                  <a href={`mailto:${center.email}`}>{center.email}</a>
+                  <Mail size={17} aria-hidden="true" /> <a href={`mailto:${center.email}`}>{center.email}</a>
                 </li>
               )}
               {telegram && (
                 <li>
+                  <Send size={17} aria-hidden="true" />{' '}
                   <a href={telegram} target="_blank" rel="noopener noreferrer">
                     Telegram
                   </a>
@@ -86,6 +111,7 @@ export function SiteFooter({ center, sections, courses }) {
               )}
               {instagram && (
                 <li>
+                  <Instagram size={17} aria-hidden="true" />{' '}
                   <a href={instagram} target="_blank" rel="noopener noreferrer">
                     Instagram
                   </a>

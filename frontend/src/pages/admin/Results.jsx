@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Globe, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Award, FileBadge, Globe, Pencil, Plus, Trash2 } from 'lucide-react'
 import { resultsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'
 import { useApi } from '../../hooks/useApi.js'
@@ -14,9 +14,9 @@ import {
 import ResultFormModal from '../../components/admin/forms/ResultFormModal.jsx'
 import { formatDate } from '../../utils/format.js'
 import { formatScore } from '../../utils/results.js'
-import { CEFR_LEVELS, SKILLS } from '../../utils/labels.js'
+import { CEFR_LEVELS, EXAM_TYPES, SKILLS, examTypeLabel, resultMark, resultTitle } from '../../utils/labels.js'
 
-const DEFAULTS = { page: 1, q: '', cefr: '', published: false }
+const DEFAULTS = { page: 1, q: '', type: '', cefr: '', published: false }
 const PAGE_SIZE = 20
 const BREADCRUMBS = [{ label: 'Boshqaruv', to: '/admin/dashboard' }, { label: 'Imtihon natijalari' }]
 
@@ -28,7 +28,7 @@ export default function Results() {
   const [params, setParams] = useListParams(DEFAULTS)
   const [modal, setModal] = useState(null)
   const { data, loading, error, reload } = useApi((o) => resultsApi.list({ ...params, pageSize: PAGE_SIZE }, o), [params])
-  const filtered = Boolean(params.q || params.cefr || params.published)
+  const filtered = Boolean(params.q || params.type || params.cefr || params.published)
 
   const saved = () => {
     setModal(null)
@@ -38,7 +38,7 @@ export default function Results() {
   const remove = async (r) => {
     const ok = await confirm({
       title: 'Natija o‘chirilsinmi?',
-      message: `${r.studentName}: ${r.examName || 'imtihon'}, ${formatDate(r.examDate)}. Bu amalni qaytarib bo‘lmaydi.`,
+      message: `${r.studentName}: ${resultTitle(r)}, ${formatDate(r.examDate)}. Bu amalni qaytarib bo‘lmaydi.`,
       confirmLabel: 'O‘chirish',
       tone: 'danger',
     })
@@ -57,7 +57,7 @@ export default function Results() {
       <PageHeader
         breadcrumbs={BREADCRUMBS}
         title="Imtihon natijalari"
-        description="Listening, Reading, Writing, Speaking, umumiy ball va CEFR darajasi. Belgilangan natijalar saytda chiqadi."
+        description="CEFR, IELTS, Milliy sertifikat va boshqa yutuqlar: ballar, daraja va sertifikat surati. Belgilangan natijalar saytda chiqadi."
         actions={<Button icon={Plus} onClick={() => setModal({})}>Natija qo‘shish</Button>}
       />
 
@@ -78,6 +78,12 @@ export default function Results() {
       <Card padded={false}>
         <Toolbar>
           <SearchInput value={params.q} onChange={(q) => setParams({ q })} placeholder="O‘quvchi, telefon yoki imtihon" label="Natijalarni qidirish" />
+          <Select value={params.type} onChange={(e) => setParams({ type: e.target.value })} aria-label="Imtihon turi bo‘yicha filtr">
+            <option value="">Barcha turlar</option>
+            {EXAM_TYPES.map((t) => (
+              <option key={t.value} value={t.value}>{t.short}</option>
+            ))}
+          </Select>
           <Select value={params.cefr} onChange={(e) => setParams({ cefr: e.target.value })} aria-label="CEFR darajasi bo‘yicha filtr">
             <option value="">Barcha darajalar</option>
             {CEFR_LEVELS.map((l) => (
@@ -115,13 +121,21 @@ export default function Results() {
                   render: (r) => (
                     <>
                       <Link className="ui-link" to={`/admin/students/${r.studentId}`} onClick={(e) => e.stopPropagation()}>{r.studentName}</Link>
-                      <span className="ui-sub">{r.examName || 'Imtihon'} · {formatDate(r.examDate)}{r.certificateUrl ? ' · sertifikat bor' : ''}</span>
+                      <span className="ui-sub">
+                        {resultTitle(r)} · {formatDate(r.examDate)}
+                        {r.certificateUrl && (
+                          <span className="cert-mark" title="Sertifikat surati yuklangan">
+                            <FileBadge size={13} aria-hidden="true" /> sertifikat bor
+                          </span>
+                        )}
+                      </span>
                     </>
                   ),
                 },
+                { key: 'examType', header: 'Turi', render: (r) => <span className="type-chip" data-type={r.examType}>{examTypeLabel(r.examType)}</span> },
                 ...SKILLS.map((s) => ({ key: s.key, header: s.label, align: 'center', render: (r) => <span className="score-cell">{formatScore(r[s.key])}</span> })),
                 { key: 'overall', header: 'Umumiy', align: 'center', render: (r) => <strong className="score-cell">{formatScore(r.overall)}</strong> },
-                { key: 'cefrLevel', header: 'CEFR', align: 'center', render: (r) => (r.cefrLevel ? <span className="cefr-badge">{r.cefrLevel}</span> : '—') },
+                { key: 'mark', header: 'Daraja', align: 'center', render: (r) => (resultMark(r) ? <span className="cefr-badge">{resultMark(r)}</span> : '—') },
                 { key: 'isPublic', header: 'Sayt', render: (r) => (r.isPublic ? <span className="public-mark"><Globe size={14} aria-hidden="true" /> Saytda</span> : <span className="ui-muted">Yo‘q</span>) },
                 {
                   key: 'actions',

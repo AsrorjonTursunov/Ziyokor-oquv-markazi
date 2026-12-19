@@ -92,6 +92,45 @@ test('results: validation, filters, editing, profile and the website (short name
   await agent.get(`/api/admin/results/${ielts.id}`).expect(404)
 })
 
+test('results: national certificate (subject, score, grade), other results and the type filter', async (t) => {
+  const { agent, ctx } = await setup(t)
+  const { student } = await seedStudent(agent)
+  const base = { studentId: student.id, examDate: '2026-12-10' }
+
+  // National certificate: a subject and a score or grade are required; grades are A+ … C.
+  const missing = (await agent.post('/api/admin/results').send({ ...base, examType: 'milliy' }).expect(400)).body.fields
+  assert.ok(missing.subject && missing.grade)
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, examType: 'milliy', subject: 'Matematika', grade: 'D' }).expect(400)).body.fields.grade)
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, examType: 'toefl', overall: 5 }).expect(400)).body.fields.examType)
+  const { body: milliy } = await agent
+    .post('/api/admin/results')
+    .send({ ...base, examType: 'milliy', examName: 'Milliy sertifikat', subject: 'Matematika', overall: 61.5, grade: 'B+', isPublic: true })
+    .expect(201)
+  assert.deepEqual([milliy.examType, milliy.subject, milliy.overall, milliy.grade], ['milliy', 'Matematika', 61.5, 'B+'])
+
+  // Other results (an olympiad) need a name; scores are optional.
+  assert.ok((await agent.post('/api/admin/results').send({ ...base, examType: 'other' }).expect(400)).body.fields.examName)
+  const { body: olympiad } = await agent.post('/api/admin/results').send({ ...base, examType: 'other', examName: 'Matematika olimpiadasi, 1-o‘rin', isPublic: true }).expect(201)
+
+  // The grade belongs to the national certificate only; a client sending no type gets CEFR.
+  const { body: cefr } = await agent.post('/api/admin/results').send({ ...base, examName: 'CEFR Multilevel', overall: 57, cefrLevel: 'B2', grade: 'A' }).expect(201)
+  assert.deepEqual([cefr.examType, cefr.grade], ['cefr', null])
+
+  assert.equal((await agent.get('/api/admin/results?type=milliy').expect(200)).body.total, 1)
+  assert.equal((await agent.get('/api/admin/results?type=other').expect(200)).body.items[0].id, olympiad.id)
+  await agent.get('/api/admin/results?type=toefl').expect(400)
+
+  // The website gets type, subject and grade, still with short names only.
+  const { body: site } = await ctx.agent().get('/api/public/site').expect(200)
+  assert.equal(site.results.length, 2, 'the unpublished CEFR result is not shown')
+  const shown = Object.fromEntries(site.results.map((r) => [r.examType, r]))
+  assert.deepEqual([shown.milliy.name, shown.milliy.subject, shown.milliy.overall, shown.milliy.grade], ['Aziza K.', 'Matematika', 61.5, 'B+'])
+  assert.equal(shown.other.examName, 'Matematika olimpiadasi, 1-o‘rin')
+
+  const { body: profile } = await agent.get(`/api/admin/students/${student.id}`).expect(200)
+  assert.deepEqual(profile.results.map((r) => r.examType).sort(), ['cefr', 'milliy', 'other'])
+})
+
 // ── Settings, logo and teacher photos ────────────────────────────────────────
 
 test('settings: nothing invented by default, validation, system settings', async (t) => {

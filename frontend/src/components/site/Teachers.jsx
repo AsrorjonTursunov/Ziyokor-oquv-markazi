@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Award } from 'lucide-react'
 import { reveal } from '../../hooks/useReveal.js'
 import { useShowMore } from '../../hooks/useShowMore.js'
 import { initials } from '../../utils/format.js'
@@ -18,7 +19,9 @@ function Teacher({ teacher, index }) {
         ) : (
           // No photo yet: the initials on a walnut panel, never a stock picture.
           <span className="teacher__monogram wood" aria-hidden="true">
-            <span>{initials(teacher.fullName)}</span>
+            <span className="teacher__ring">
+              <span className="teacher__initials">{initials(teacher.fullName)}</span>
+            </span>
           </span>
         )}
       </div>
@@ -27,6 +30,7 @@ function Teacher({ teacher, index }) {
         <h3>{teacher.fullName}</h3>
         {teacher.experience && (
           <p className="teacher__exp">
+            <Award size={15} aria-hidden="true" />
             <span>Tajribasi:</span> {teacher.experience}
           </p>
         )}

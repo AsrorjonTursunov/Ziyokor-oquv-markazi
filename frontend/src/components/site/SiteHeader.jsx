@@ -1,9 +1,54 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Instagram, Menu, Phone, Send, X } from 'lucide-react'
+import { Clock, Instagram, MapPin, Menu, Phone, Send, X } from 'lucide-react'
 import { useActiveSection } from '../../hooks/useActiveSection.js'
 import { contactInfo, formatPhone } from '../../utils/site.js'
 import { Logo } from './Brand.jsx'
+
+/**
+ * The slim line above the header on wide screens: address and hours, then the phone
+ * and social links — only what the admin has filled in. It scrolls away with the
+ * page; the header below it stays.
+ */
+export function InfoBar({ center }) {
+  const { phones, telegram, instagram } = contactInfo(center)
+  if (!center.address && !center.hours && !phones.length && !telegram && !instagram) return null
+  return (
+    <div className="infobar">
+      <div className="wrap infobar__row">
+        <ul className="infobar__info">
+          {center.address && (
+            <li>
+              <MapPin size={15} aria-hidden="true" /> <span>{center.address}</span>
+            </li>
+          )}
+          {center.hours && (
+            <li>
+              <Clock size={15} aria-hidden="true" /> <span>{center.hours}</span>
+            </li>
+          )}
+        </ul>
+        <div className="infobar__contact">
+          {phones[0] && (
+            <a className="infobar__phone" href={`tel:${phones[0]}`}>
+              <Phone size={15} aria-hidden="true" /> {formatPhone(phones[0])}
+            </a>
+          )}
+          {telegram && (
+            <a className="infobar__social" href={telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+              <Send size={15} aria-hidden="true" />
+            </a>
+          )}
+          {instagram && (
+            <a className="infobar__social" href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <Instagram size={15} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 /**
  * Sticky site header: logo, section links, the "Kursga yozilish" button and, on

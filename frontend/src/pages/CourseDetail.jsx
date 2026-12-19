@@ -5,7 +5,7 @@ import { useCourseChoice } from '../hooks/useCourseChoice.js'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { reveal } from '../hooks/useReveal.js'
 import { initials } from '../utils/format.js'
-import { centerTitle, courseHref, courseIdFromSlug, formatPhone, lessonTime, paragraphs, priceText } from '../utils/site.js'
+import { centerTitle, courseHref, courseIdFromSlug, formatPhone, lessonTime, paragraphs, priceText, teacherPhotos } from '../utils/site.js'
 import { Apply } from '../components/site/Apply.jsx'
 import { CourseCard } from '../components/site/CourseCard.jsx'
 
@@ -39,7 +39,7 @@ function CourseView({ course, site }) {
 
   return (
     <>
-      <section className="course-hero" aria-labelledby="course-title">
+      <section className="course-hero" aria-labelledby="course-title" data-dock-hide="">
         <div className="wrap">
           <nav className="crumbs" aria-label="Sahifa yo‘li">
             <ol>
@@ -135,7 +135,7 @@ function CourseView({ course, site }) {
             )}
           </div>
 
-          <aside className="course-summary" aria-label="Qisqacha" {...reveal(1)}>
+          <aside className="course-summary" aria-label="Qisqacha" data-dock-hide="" {...reveal(1)}>
             <h2 className="sr-only">Qisqacha</h2>
             {price && (
               <p className="course-summary__price">
@@ -188,7 +188,7 @@ function CourseView({ course, site }) {
             </header>
             <ul className="cards cards--3">
               {others.map((c, i) => (
-                <CourseCard key={c.id} course={c} index={i} onChoose={choose} />
+                <CourseCard key={c.id} course={c} index={i} onChoose={choose} photos={teacherPhotos(site.teachers)} />
               ))}
             </ul>
           </div>

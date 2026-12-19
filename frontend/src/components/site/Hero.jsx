@@ -33,7 +33,7 @@ export function Hero({ center, courses, loading, onConsult }) {
   const consult = () => focusQuickForm() || onConsult()
 
   return (
-    <section className={`hero${center.photoUrl ? ' hero--photo' : ''}`} aria-labelledby="hero-title">
+    <section className={`hero${center.photoUrl ? ' hero--photo' : ''}`} aria-labelledby="hero-title" data-dock-hide="">
       {center.photoUrl && (
         <div className="hero__media" aria-hidden="true">
           <img className="hero__photo" src={center.photoUrl} alt="" fetchpriority="high" />

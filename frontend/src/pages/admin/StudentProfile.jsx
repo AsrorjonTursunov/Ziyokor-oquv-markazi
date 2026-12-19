@@ -18,6 +18,7 @@ import { EnrollModal, EnrollmentTermsModal, LeaveGroupModal } from '../../compon
 import { CancelPaymentModal, PaymentFormModal } from '../../components/admin/forms/PaymentModals.jsx'
 import ResultFormModal from '../../components/admin/forms/ResultFormModal.jsx'
 import { formatScore } from '../../utils/results.js'
+import { resultMark, resultTitle } from '../../utils/labels.js'
 import { formatDate, formatDiscount, formatMoney, formatPeriod, formatSchedule } from '../../utils/format.js'
 import { ACTIVE_STATUS, ATTENDANCE_STATUS, CHARGE_STATE, GROUP_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from '../../utils/labels.js'
 import { studentDeleteMessage } from '../../utils/messages.js'
@@ -332,13 +333,13 @@ export default function StudentProfile() {
               onRowClick={(r) => setModal({ type: 'result', result: r })}
               empty={<EmptyState compact icon={Award} title="Hali natija kiritilmagan" description="Listening, Reading, Writing, Speaking va CEFR darajasini kiriting." />}
               columns={[
-                { key: 'examDate', header: 'Sana', primary: true, render: (r) => (<>{formatDate(r.examDate)}{r.examName && <span className="ui-sub">{r.examName}</span>}</>) },
+                { key: 'examDate', header: 'Sana', primary: true, render: (r) => (<>{formatDate(r.examDate)}<span className="ui-sub">{resultTitle(r)}</span></>) },
                 { key: 'listening', header: 'Listening', align: 'center', render: (r) => formatScore(r.listening) },
                 { key: 'reading', header: 'Reading', align: 'center', render: (r) => formatScore(r.reading) },
                 { key: 'writing', header: 'Writing', align: 'center', render: (r) => formatScore(r.writing) },
                 { key: 'speaking', header: 'Speaking', align: 'center', render: (r) => formatScore(r.speaking) },
                 { key: 'overall', header: 'Umumiy', align: 'center', render: (r) => <strong>{formatScore(r.overall)}</strong> },
-                { key: 'cefrLevel', header: 'CEFR', align: 'center', render: (r) => (r.cefrLevel ? <span className="cefr-badge">{r.cefrLevel}</span> : '—') },
+                { key: 'mark', header: 'Daraja', align: 'center', render: (r) => (resultMark(r) ? <span className="cefr-badge">{resultMark(r)}</span> : '—') },
               ]}
             />
           </TabPanel>

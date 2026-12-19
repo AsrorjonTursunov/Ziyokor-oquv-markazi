@@ -455,6 +455,20 @@ thead .report-matrix__day small { font-weight: 400; color: var(--text-subtle); }
 .cefr-strip span { font-size: 13px; color: var(--text-muted); }
 @media (max-width: 720px) { .cefr-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+.type-switch { min-width: 0; margin: 0; padding: 0; border: 0; }
+.type-switch legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 700; }
+.type-switch > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-muted); }
+.type-switch label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; text-align: center; color: var(--text-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.type-switch label:hover { color: var(--text); background: var(--surface); }
+.type-switch label.is-on { background: var(--green); color: var(--ivory); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.type-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.type-switch label:has(input:focus-visible) { box-shadow: var(--ring); }
+@media (max-width: 560px) { .type-switch > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.type-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--surface-muted); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.type-chip[data-type="milliy"] { background: var(--gold-100); border-color: var(--gold-200); color: var(--gold-700); }
+.type-chip[data-type="cefr"], .type-chip[data-type="ielts"] { background: var(--green-50); border-color: var(--green-100); color: var(--green); }
+.cert-mark { display: flex; align-items: center; gap: 4px; margin-top: 2px; white-space: nowrap; }
+.cert-mark svg { color: var(--gold-700); }
 .cefr-badge { display: inline-grid; place-items: center; min-width: 34px; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--green-50); border: 1px solid var(--green-100); color: var(--green); font-size: 13px; font-weight: 700; }
 .score-cell { font-variant-numeric: tabular-nums; }
 .public-mark { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--success); font-weight: 600; }
