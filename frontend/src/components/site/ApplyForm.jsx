@@ -1,32 +1,18 @@
 import { useRef, useState } from 'react'
 import { CircleAlert, CircleCheck, LoaderCircle, Send } from 'lucide-react'
 import { sendApplication } from '../../services/api.js'
+import { PHONE_PREFIX, apiPhone, formatPhoneInput, nameError, phoneError, sendErrorMessage, serverFieldErrors } from '../../utils/application.js'
 import { CONSULTATION } from '../../utils/site.js'
 
-const PREFIX = '+998 '
-const blank = { name: '', phone: PREFIX, note: '' }
+const blank = { name: '', phone: PHONE_PREFIX, note: '' }
 const NOTE_MAX = 500
-
-/** Keeps the phone as "+998 90 123 45 67" while typing; the API gets "+998901234567". */
-function formatPhoneInput(value) {
-  let digits = value.replace(/\D/g, '')
-  if (!digits.startsWith('998')) digits = `998${digits}`
-  digits = digits.slice(0, 12)
-  const parts = [digits.slice(3, 5), digits.slice(5, 8), digits.slice(8, 10), digits.slice(10, 12)].filter(Boolean)
-  return `+998 ${parts.join(' ')}`.trimEnd() + (parts.length ? '' : ' ')
-}
-const phoneDigits = (value) => value.replace(/\D/g, '')
 
 /** Same rules as the API (backend/validators/applications.js), checked before sending. */
 function validate(form, course) {
-  const errors = {}
-  const name = form.name.trim()
-  if (name.length < 3) errors.name = 'Ism familiyani to‘liq kiriting (kamida 3 ta harf).'
-  else if (name.length > 80) errors.name = 'Ism familiya 80 belgidan oshmasin.'
-  if (phoneDigits(form.phone).length !== 12) errors.phone = 'Telefon raqamini to‘liq kiriting: +998 90 123 45 67.'
+  const errors = { name: nameError(form.name), phone: phoneError(form.phone) }
   if (!course) errors.course = 'Qaysi kurs qiziqtirishini tanlang.'
   if (form.note.length > NOTE_MAX) errors.note = `Izoh ${NOTE_MAX} belgidan oshmasin.`
-  return errors
+  return Object.fromEntries(Object.entries(errors).filter(([, v]) => v))
 }
 
 const ORDER = ['name', 'phone', 'course', 'note']
@@ -61,17 +47,15 @@ export function ApplyForm({ courses, course, onCourseChange }) {
     }
     setState({ status: 'busy', message: '' })
     try {
-      await sendApplication({ name: form.name.trim(), phone: `+${phoneDigits(form.phone)}`, course, note: form.note.trim() })
+      await sendApplication({ name: form.name.trim(), phone: apiPhone(form.phone), course, note: form.note.trim() })
       setForm(blank)
       onCourseChange('')
       setState({ status: 'ok', message: 'Arizangiz qabul qilindi.' })
     } catch (err) {
-      const data = err.response?.data
-      const fields = data?.fields ?? {}
+      const fields = serverFieldErrors(err)
       setErrors(fields)
       focusFirst(fields)
-      const message = data?.error || (err.response ? 'Yuborilmadi. Qayta urinib ko‘ring.' : 'Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.')
-      setState({ status: 'error', message })
+      setState({ status: 'error', message: sendErrorMessage(err) })
     }
   }
 

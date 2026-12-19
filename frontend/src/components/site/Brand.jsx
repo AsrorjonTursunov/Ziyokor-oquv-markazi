@@ -17,34 +17,6 @@ export function Logo({ center, to = '/', className = '' }) {
   )
 }
 
-/**
- * The hero picture in an arched frame. With a real photo uploaded in Settings
- * ("Markaz surati") the photo is shown; until then, a drawing of the centre's
- * reception wall (walnut herringbone, gold seams, the motto) holds its place.
- * The drawing is decorative and never presented as a photograph.
- */
-export function WallArt({ photoUrl, alt, className = '' }) {
-  return (
-    <figure className={`arch ${className}`.trim()}>
-      <div className="arch__frame">
-        {photoUrl ? (
-          <img className="arch__photo" src={photoUrl} alt={alt} width="640" height="800" fetchpriority="high" />
-        ) : (
-          <div className="arch__wall" aria-hidden="true">
-            <span className="wood" />
-            <span className="wood" />
-            <span className="wood" />
-            <span className="arch__sign">
-              <span className="arch__word">ZIYOKOR</span>
-              <span className="arch__motto">ILM OL · O‘ZGAR · O‘ZGARTIR</span>
-            </span>
-          </div>
-        )}
-      </div>
-    </figure>
-  )
-}
-
 /** A row of herringbone panels used as a background (application section, footer edge). */
 export function WoodWall({ panels = 6, className = '' }) {
   return (

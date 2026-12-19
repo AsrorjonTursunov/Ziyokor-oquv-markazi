@@ -28,7 +28,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero center={center} onConsult={() => choose(CONSULTATION)} />
+      <Hero center={center} courses={courses} loading={status === 'loading'} onConsult={() => choose(CONSULTATION)} />
       <About center={center} stats={stats} />
       <Courses courses={courses} status={status} onRetry={reload} onChoose={choose} />
       {teachers.length > 0 && <Teachers teachers={teachers} />}

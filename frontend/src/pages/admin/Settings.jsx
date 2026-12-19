@@ -97,7 +97,7 @@ function CenterTab({ center, onChange }) {
       />
       <ImageField
         label="Markaz surati"
-        hint="Bino yoki interyerning haqiqiy surati. Saytning bosh qismida ko‘rinadi; yuklanmasa, o‘rnida ZIYOKOR devori tasviri turadi."
+        hint="Bino yoki interyerning haqiqiy, keng (yotiq) surati. Saytning bosh qismida yashil parda ostida fon bo‘lib turadi; yuklanmasa, fon naqshli bo‘ladi."
         shape="wide"
         maxSize={1600}
         value={center.photoUrl}
