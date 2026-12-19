@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Calculator } from 'lucide-react'
+import { Calculator, FileBadge } from 'lucide-react'
 import { resultsApi, studentsApi } from '../../../services/adminApi.js'
 import { useForm } from '../../../hooks/useForm.js'
 import { useToast } from '../../../context/ToastContext.jsx'
-import { Button, Checkbox, Field, Input, Picker, Select, Textarea } from '../../ui/index.js'
+import { Button, Checkbox, Field, ImageField, Input, Picker, Select, Textarea } from '../../ui/index.js'
 import { todayIso } from '../../../utils/format.js'
 import { CEFR_LEVELS, SKILLS } from '../../../utils/labels.js'
 import FormModal from './FormModal.jsx'
@@ -19,10 +19,15 @@ const toScore = (v) => {
   return Number.isFinite(n) ? n : text
 }
 
-/** Add or edit an exam result (TZ §14). `student` fixes the student (from the profile). */
-export default function ResultFormModal({ result, student: fixedStudent, onClose, onSaved }) {
+/**
+ * Add or edit an exam result (TZ §14). `student` fixes the student (from the profile).
+ * The certificate photo is saved at once (onChanged lets the list refresh), so it can
+ * only be added to a result that already exists.
+ */
+export default function ResultFormModal({ result, student: fixedStudent, onClose, onSaved, onChanged }) {
   const toast = useToast()
-  const editing = Boolean(result)
+  const editing = Boolean(result?.id)
+  const [certificateUrl, setCertificateUrl] = useState(result?.certificateUrl ?? null)
   const [student, setStudent] = useState(
     fixedStudent ?? (result ? { id: result.studentId, fullName: result.studentName, phone: result.studentPhone } : null),
   )
@@ -128,6 +133,28 @@ export default function ResultFormModal({ result, student: fixedStudent, onClose
       <Field label="Izoh" error={errors.note}>
         <Textarea {...form.field('note')} rows={2} maxLength={500} />
       </Field>
+      {editing ? (
+        <ImageField
+          label="Sertifikat surati"
+          hint="Ixtiyoriy. Natija saytda ko‘rsatilsa, sertifikat ham chiqadi. Sertifikatda to‘liq ism bo‘ladi: o‘quvchi yoki ota-onasining roziligini oling."
+          shape="wide"
+          maxSize={1600}
+          placeholder={FileBadge}
+          value={certificateUrl}
+          onUpload={async (image) => {
+            setCertificateUrl((await resultsApi.uploadCertificate(result.id, image)).certificateUrl)
+            onChanged?.()
+            toast.success('Sertifikat surati yuklandi.')
+          }}
+          onRemove={async () => {
+            setCertificateUrl((await resultsApi.removeCertificate(result.id)).certificateUrl)
+            onChanged?.()
+            toast.success('Sertifikat surati o‘chirildi.')
+          }}
+        />
+      ) : (
+        <p className="ui-muted">Sertifikat suratini natija saqlangandan keyin, uni tahrirlash oynasida yuklash mumkin.</p>
+      )}
       <Checkbox
         id="result-public"
         label="Saytda ko‘rsatish"

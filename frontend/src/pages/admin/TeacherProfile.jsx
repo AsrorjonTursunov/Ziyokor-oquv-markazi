@@ -141,6 +141,7 @@ export default function TeacherProfile() {
                 ),
               },
               { label: 'Mutaxassisligi', value: teacher.specialization },
+              { label: 'Tajribasi', value: teacher.experience },
               { label: 'Saytda', value: teacher.isPublic ? <Badge tone="gold">Ko‘rinadi</Badge> : 'Ko‘rinmaydi' },
               { label: 'Dars kunlari', value: activeGroups.length ? `haftada ${new Set(activeGroups.flatMap((g) => g.lessonDays)).size} kun` : '' },
               { label: 'Qisqacha ma’lumot', value: teacher.bio },

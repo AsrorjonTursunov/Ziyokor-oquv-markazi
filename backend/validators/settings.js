@@ -27,11 +27,15 @@ export const centerSettingsBody = z.object({
   phone2: optionalPhone,
   address: text(300, 'Manzil 300 belgidan oshmasin.'),
   landmark: text(200, 'Mo‘ljal 200 belgidan oshmasin.'),
+  // Coordinates ("41.311, 69.279") or a place name for the map on the website; empty → the address is used.
+  mapQuery: text(200, 'Xaritadagi joy 200 belgidan oshmasin.'),
   hours: text(200, 'Ish vaqti 200 belgidan oshmasin.'),
   email: optionalEmail,
   telegram: socialLink('Telegram'),
   instagram: socialLink('Instagram'),
   about: text(2000, 'Matn 2000 belgidan oshmasin.'),
+  approach: text(1500, 'Matn 1500 belgidan oshmasin.'),
+  mission: text(1500, 'Matn 1500 belgidan oshmasin.'),
 })
 
 export const systemSettingsBody = z.object({

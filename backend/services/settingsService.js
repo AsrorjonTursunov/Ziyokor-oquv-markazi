@@ -1,7 +1,8 @@
 // Centre details and system settings (TZ §17), stored as key/value rows.
 // Nothing is pre-filled: contact details stay empty until the admin enters them.
 
-const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'hours', 'email', 'telegram', 'instagram', 'about']
+// approach / mission: the website's "Biz haqimizda" texts; mapQuery: where the map points (coordinates or a place name).
+const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'mapQuery', 'hours', 'email', 'telegram', 'instagram', 'about', 'approach', 'mission']
 /** Uploaded centre images: the logo, and a photo of the building or interior for the website. */
 export const CENTER_IMAGES = Object.freeze({ logo: 'logoUrl', photo: 'photoUrl' })
 export const SYSTEM_DEFAULTS = Object.freeze({ dueDay: 10, reminderDaysBefore: 3, showStats: true })

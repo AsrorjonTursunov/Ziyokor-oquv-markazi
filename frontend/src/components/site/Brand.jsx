@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom'
+
 /** The centre's uploaded logo, or the ZIYOKOR wordmark in gold capitals. */
-export function Logo({ center, href = '/', className = '' }) {
+export function Logo({ center, to = '/', className = '' }) {
   const content = center.logoUrl ? (
     <img src={center.logoUrl} alt={center.name} height="44" />
   ) : (
@@ -8,33 +10,33 @@ export function Logo({ center, href = '/', className = '' }) {
       {!/markaz/i.test(center.name) && <span className="brand__sub">o‘quv markazi</span>}
     </>
   )
-  if (!href) return <span className={`brand ${className}`.trim()}>{content}</span>
   return (
-    <a className={`brand ${className}`.trim()} href={href} aria-label={`${center.name} — bosh sahifa`}>
+    <Link className={`brand ${className}`.trim()} to={to} aria-label={`${center.name} — bosh sahifa`}>
       {content}
-    </a>
+    </Link>
   )
 }
 
 /**
- * The reception wall of the centre, drawn in CSS: walnut herringbone panels with
- * gold seams, a moss frame and mirror-gold letters. When the admin uploads a real
- * photo of the building or interior, the photo takes its place in the same frame.
+ * The hero picture in an arched frame. With a real photo uploaded in Settings
+ * ("Markaz surati") the photo is shown; until then, a drawing of the centre's
+ * reception wall (walnut herringbone, gold seams, the motto) holds its place.
+ * The drawing is decorative and never presented as a photograph.
  */
 export function WallArt({ photoUrl, alt, className = '' }) {
   return (
-    <figure className={`wall ${className}`.trim()}>
-      <div className="wall__frame">
+    <figure className={`arch ${className}`.trim()}>
+      <div className="arch__frame">
         {photoUrl ? (
-          <img className="wall__photo" src={photoUrl} alt={alt} />
+          <img className="arch__photo" src={photoUrl} alt={alt} width="640" height="800" fetchpriority="high" />
         ) : (
-          <div className="wall__panels" aria-hidden="true">
+          <div className="arch__wall" aria-hidden="true">
             <span className="wood" />
             <span className="wood" />
             <span className="wood" />
-            <span className="wall__sign">
-              <span className="wall__word">ZIYOKOR</span>
-              <span className="wall__motto">ILM OL O‘ZGAR O‘ZGARTIR</span>
+            <span className="arch__sign">
+              <span className="arch__word">ZIYOKOR</span>
+              <span className="arch__motto">ILM OL · O‘ZGAR · O‘ZGARTIR</span>
             </span>
           </div>
         )}
@@ -43,10 +45,10 @@ export function WallArt({ photoUrl, alt, className = '' }) {
   )
 }
 
-/** A row of herringbone panels used as a background (the application section, the footer edge). */
+/** A row of herringbone panels used as a background (application section, footer edge). */
 export function WoodWall({ panels = 6, className = '' }) {
   return (
-    <div className={`woodwall ${className}`.trim()} aria-hidden="true">
+    <div className={`woodwall ${className}`.trim()} style={{ '--panels': panels }} aria-hidden="true">
       {Array.from({ length: panels }, (_, i) => (
         <span key={i} className="wood" />
       ))}

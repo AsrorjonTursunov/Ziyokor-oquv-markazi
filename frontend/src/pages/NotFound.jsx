@@ -1,14 +1,10 @@
-import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
+import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 
-/** Public 404 page (previously every unknown address silently redirected to "/"). */
+/** Public 404 page (unknown addresses do not silently redirect to "/"). */
 export default function NotFound() {
-  useEffect(() => {
-    document.title = 'Sahifa topilmadi — ZIYOKOR'
-    return () => {
-      document.title = 'ZIYOKOR o‘quv markazi'
-    }
-  }, [])
+  useDocumentMeta({ title: 'Sahifa topilmadi — ZIYOKOR', description: 'Siz qidirgan sahifa mavjud emas yoki ko‘chirilgan.' })
   return (
     <section className="not-found" aria-labelledby="not-found-title">
       <div className="wrap not-found__inner">
@@ -17,9 +13,9 @@ export default function NotFound() {
         </p>
         <h2 id="not-found-title">Sahifa topilmadi</h2>
         <p>Siz qidirgan sahifa mavjud emas yoki ko‘chirilgan.</p>
-        <a className="btn btn--gold btn--lg" href="/">
+        <Link className="btn btn--gold btn--lg" to="/">
           <ArrowLeft size={18} aria-hidden="true" /> Bosh sahifaga qaytish
-        </a>
+        </Link>
       </div>
     </section>
   )

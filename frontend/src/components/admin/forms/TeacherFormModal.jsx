@@ -4,7 +4,7 @@ import { useToast } from '../../../context/ToastContext.jsx'
 import { Checkbox, Field, Input, Select, Textarea } from '../../ui/index.js'
 import FormModal from './FormModal.jsx'
 
-const EMPTY = { fullName: '', phone: '', specialization: '', hiredDate: '', bio: '', status: 'active', isPublic: false }
+const EMPTY = { fullName: '', phone: '', specialization: '', experience: '', hiredDate: '', bio: '', status: 'active', isPublic: false }
 
 /** Create or edit a teacher (TZ §8). */
 export default function TeacherFormModal({ teacher, onClose, onSaved }) {
@@ -19,6 +19,7 @@ export default function TeacherFormModal({ teacher, onClose, onSaved }) {
       fullName: v.fullName,
       phone: v.phone,
       specialization: v.specialization,
+      experience: v.experience,
       hiredDate: v.hiredDate,
       bio: v.bio,
       status: v.status,
@@ -46,6 +47,9 @@ export default function TeacherFormModal({ teacher, onClose, onSaved }) {
         </Field>
         <Field label="Mutaxassisligi" error={errors.specialization}>
           <Input {...form.field('specialization')} maxLength={150} placeholder="Masalan: IELTS, CEFR" />
+        </Field>
+        <Field label="Tajribasi" error={errors.experience} hint="Saytda shundayligicha chiqadi.">
+          <Input {...form.field('experience')} maxLength={100} placeholder="Masalan: 8 yil" autoComplete="off" />
         </Field>
         <Field label="Ishga qabul qilingan sana" error={errors.hiredDate}>
           <Input type="date" {...form.field('hiredDate')} />

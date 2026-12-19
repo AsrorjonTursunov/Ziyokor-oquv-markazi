@@ -11,7 +11,18 @@ import { crudRouter } from './crud.js'
 
 // Exam results (TZ §14), settings and admin profile (TZ §17), website reviews (TZ §4).
 
-export const resultRoutes = ({ services }) => crudRouter(services.results, { listQuery: resultListQuery, body: resultBody })
+export const resultRoutes = ({ services }) =>
+  crudRouter(services.results, {
+    listQuery: resultListQuery,
+    body: resultBody,
+    // Certificate photo shown with a published result on the website.
+    extend: (router, { params }) => {
+      router.post('/:id/certificate', params, validate(imageBody), (req, res) => {
+        res.json(services.results.setCertificate(req.valid.params.id, req.valid.body.image))
+      })
+      router.delete('/:id/certificate', params, (req, res) => res.json(services.results.removeCertificate(req.valid.params.id)))
+    },
+  })
 
 export function testimonialRoutes({ services }) {
   const testimonials = services.testimonials

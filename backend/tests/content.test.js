@@ -175,7 +175,74 @@ test('logo and teacher photos: real images only, old files removed, served with 
   assert.deepEqual(files(), [])
 })
 
-// ── Profile and password ─────────────────────────────────────────────────────
+test('website details: course teachers and times, teacher experience, certificates, about texts', async (t) => {
+  const { agent, ctx, uploadDir } = await setup(t)
+  const files = () => readdirSync(uploadDir).filter((f) => !f.startsWith('.'))
+  const publicSite = async () => (await ctx.agent().get('/api/public/site').expect(200)).body
+
+  // Teachers: experience is saved and published as written; unpublished teachers stay anonymous.
+  assert.ok((await agent.post('/api/admin/teachers').send({ fullName: 'Uzun Tajriba', experience: 'x'.repeat(101) }).expect(400)).body.fields.experience)
+  const { body: shown } = await agent.post('/api/admin/teachers').send({ fullName: 'Dilnoza Rahimova', specialization: 'IELTS', experience: '  8 yil  ', isPublic: true }).expect(201)
+  assert.equal(shown.experience, '8 yil')
+  const { body: hidden } = await agent.post('/api/admin/teachers').send({ fullName: 'Yashirin Ustoz', isPublic: false }).expect(201)
+  const { body: course } = await agent.post('/api/admin/courses').send({ name: 'Ingliz tili', monthlyPrice: 450000, durationMonths: 6 }).expect(201)
+  const group = (name, teacherId, days, start, end, extra = {}) =>
+    agent.post('/api/admin/groups').send({ name, courseId: course.id, teacherId, lessonDays: days, startTime: start, endTime: end, room: name, ...extra }).expect(201)
+  await group('A1', shown.id, [1, 3, 5], '14:00', '15:30')
+  await group('A2', hidden.id, [2, 4, 6], '09:00', '10:30')
+  // Same time as A1 with another (unpublished) teacher: the time is listed once.
+  await group('A3', hidden.id, [1, 3, 5], '14:00', '15:30')
+  const { body: paused } = await group('A4', shown.id, [7], '10:00', '11:00')
+  await agent.put(`/api/admin/groups/${paused.id}`).send({ name: 'A4', courseId: course.id, teacherId: shown.id, lessonDays: [7], startTime: '10:00', endTime: '11:00', room: 'A4', status: 'paused' }).expect(200)
+
+  let site = await publicSite()
+  assert.deepEqual(site.teachers.map((x) => [x.fullName, x.experience]), [['Dilnoza Rahimova', '8 yil']])
+  const [c] = site.courses
+  assert.equal(c.monthlyPrice, 450000)
+  assert.deepEqual(c.teachers, [{ id: shown.id, fullName: 'Dilnoza Rahimova' }], 'only published teachers are named, once')
+  assert.deepEqual(c.schedule, [
+    { days: [2, 4, 6], startTime: '09:00', endTime: '10:30' },
+    { days: [1, 3, 5], startTime: '14:00', endTime: '15:30' },
+  ], 'active groups only, each time once')
+
+  // About texts and the map location are saved with the centre details.
+  const center = { name: 'ZIYOKOR', about: 'Markaz haqida.', approach: 'Amaliy darslar.', mission: 'Sifatli ta’lim.', mapQuery: '41.311, 69.279' }
+  assert.ok((await agent.put('/api/admin/settings/center').send({ ...center, approach: 'x'.repeat(1501) }).expect(400)).body.fields.approach)
+  await agent.put('/api/admin/settings/center').send(center).expect(200)
+  site = await publicSite()
+  assert.deepEqual([site.center.approach, site.center.mission, site.center.mapQuery], ['Amaliy darslar.', 'Sifatli ta’lim.', '41.311, 69.279'])
+
+  // Certificates: a real image, shown with a published result, old files removed.
+  const { student } = await seedStudent(agent)
+  const { body: result } = await agent.post('/api/admin/results').send({ studentId: student.id, examName: 'IELTS', examDate: '2026-12-05', overall: 7, isPublic: true }).expect(201)
+  assert.equal(result.certificateUrl, null)
+  const fake = `data:image/png;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`
+  await agent.post(`/api/admin/results/${result.id}/certificate`).send({ image: fake }).expect(400)
+  await agent.post('/api/admin/results/999/certificate').send({ image: PNG }).expect(404)
+  assert.deepEqual(files(), [])
+  const { body: first } = await agent.post(`/api/admin/results/${result.id}/certificate`).send({ image: PNG }).expect(200)
+  assert.match(first.certificateUrl, /^\/uploads\/certificate-[0-9a-f]{18}\.png$/)
+  const { body: second } = await agent.post(`/api/admin/results/${result.id}/certificate`).send({ image: PNG }).expect(200)
+  assert.deepEqual(files(), [path.basename(second.certificateUrl)], 'old certificate deleted')
+  assert.equal((await publicSite()).results[0].certificateUrl, second.certificateUrl)
+  // Editing the result keeps its certificate.
+  await agent.put(`/api/admin/results/${result.id}`).send({ studentId: student.id, examName: 'IELTS', examDate: '2026-12-05', overall: 7.5, isPublic: true }).expect(200)
+  assert.equal((await agent.get(`/api/admin/results/${result.id}`).expect(200)).body.certificateUrl, second.certificateUrl)
+  const { body: removed } = await agent.delete(`/api/admin/results/${result.id}/certificate`).expect(200)
+  assert.equal(removed.certificateUrl, null)
+  assert.deepEqual(files(), [])
+
+  // Deleting the result, or the student, also deletes the certificate file.
+  await agent.post(`/api/admin/results/${result.id}/certificate`).send({ image: PNG }).expect(200)
+  await agent.delete(`/api/admin/results/${result.id}`).expect(200)
+  assert.deepEqual(files(), [], 'removed with the result')
+  const { student: other } = await seedStudent(agent, { name: 'Bobur Aliyev', phone: '+998907654321' })
+  const { body: r2 } = await agent.post('/api/admin/results').send({ studentId: other.id, examName: 'CEFR', examDate: '2026-12-06', cefrLevel: 'B2' }).expect(201)
+  await agent.post(`/api/admin/results/${r2.id}/certificate`).send({ image: PNG }).expect(200)
+  await agent.delete(`/api/admin/students/${other.id}`).expect(200)
+  assert.deepEqual(files(), [], 'removed with the student')
+})
+
 
 test('profile and password change: current password required, other sessions revoked', async (t) => {
   const { ctx, agent } = await setup(t)
@@ -218,7 +285,9 @@ test('testimonials and website content: only published and public items', async 
   const { body: site } = await ctx.agent().get('/api/public/site').expect(200)
   assert.deepEqual(site.testimonials.map((x) => x.authorName), ['Jasur aka'])
   assert.deepEqual(site.courses.map((c) => c.name), ['Ingliz tili (CEFR)'])
-  assert.ok(!('monthlyPrice' in site.courses[0]), 'prices are not published')
+  // Course cards on the website show the monthly price (owner's request, 2026-12-19).
+  assert.equal(site.courses[0].monthlyPrice, 500000)
+  assert.deepEqual([site.courses[0].teachers, site.courses[0].schedule], [[], []])
   assert.deepEqual(site.stats, { students: 0, teachers: 0, courses: 1, groups: 0 })
 
   await agent.put(`/api/admin/testimonials/${draft.id}`).send({ authorName: 'Malika opa', text: 'Farzandim ingliz tilini qiziqib o‘rganmoqda.', isPublished: true, sortOrder: 0 }).expect(200)

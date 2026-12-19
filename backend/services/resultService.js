@@ -17,6 +17,7 @@ const toResult = (r) => ({
   cefrLevel: r.cefr_level,
   note: r.note,
   isPublic: r.is_public === 1,
+  certificateUrl: r.certificate_path ?? null,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 })
@@ -39,7 +40,7 @@ export function publicName(fullName) {
 }
 
 /** Exam results (TZ §14). Published results appear on the website (TZ §4). */
-export function createResultService({ db, clock }) {
+export function createResultService({ db, clock, uploads }) {
   const statements = {
     student: db.prepare('SELECT id FROM students WHERE id = ?'),
     get: db.prepare(`${SELECT} WHERE r.id = ?`),
@@ -54,6 +55,7 @@ export function createResultService({ db, clock }) {
         cefr_level = @cefrLevel, note = @note, is_public = @isPublic, updated_at = CURRENT_TIMESTAMP
       WHERE id = @id`),
     remove: db.prepare('DELETE FROM results WHERE id = ?'),
+    setCertificate: db.prepare('UPDATE results SET certificate_path = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'),
     published: db.prepare(`${SELECT} WHERE r.is_public = 1 ORDER BY r.exam_date DESC, r.id DESC LIMIT ?`),
   }
 
@@ -101,10 +103,32 @@ export function createResultService({ db, clock }) {
       return get(id)
     }),
 
-    remove: db.transaction((id) => {
-      get(id)
+    remove(id) {
+      const { certificateUrl } = get(id)
       statements.remove.run(id)
-    }),
+      uploads?.remove(certificateUrl)
+    },
+
+    /** Replaces the certificate photo (a data URL from the browser); the old file is deleted. */
+    setCertificate(id, image) {
+      const previous = get(id).certificateUrl
+      const file = uploads.saveImage(image, 'certificate')
+      try {
+        statements.setCertificate.run(file, id)
+      } catch (error) {
+        uploads.remove(file)
+        throw error
+      }
+      uploads.remove(previous)
+      return get(id)
+    },
+
+    removeCertificate(id) {
+      const previous = get(id).certificateUrl
+      statements.setCertificate.run(null, id)
+      uploads.remove(previous)
+      return get(id)
+    },
 
     /** Published results for the website, with shortened names. */
     published(limit = 12) {
@@ -119,6 +143,7 @@ export function createResultService({ db, clock }) {
         speaking: r.speaking,
         overall: r.overall,
         cefrLevel: r.cefr_level,
+        certificateUrl: r.certificate_path ?? null,
       }))
     },
   }

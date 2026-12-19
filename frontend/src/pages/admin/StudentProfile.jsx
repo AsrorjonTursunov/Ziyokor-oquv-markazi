@@ -378,6 +378,7 @@ export default function StudentProfile() {
           student={{ id: student.id, fullName: student.fullName, phone: student.phone }}
           onClose={close}
           onSaved={saved}
+          onChanged={() => reload({ silent: true })}
         />
       )}
       {modal?.type === 'cancel' && <CancelPaymentModal payment={modal.payment} studentName={student.fullName} onClose={close} onSaved={saved} />}

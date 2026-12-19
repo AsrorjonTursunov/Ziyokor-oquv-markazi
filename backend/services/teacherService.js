@@ -7,6 +7,7 @@ const toTeacher = (r) => ({
   fullName: r.full_name,
   phone: r.phone,
   specialization: r.specialization,
+  experience: r.experience,
   hiredDate: r.hired_date,
   bio: r.bio,
   status: r.status,
@@ -41,15 +42,15 @@ export function createTeacherService({ db, uploads }) {
              (SELECT COUNT(*) FROM group_students gs WHERE gs.group_id = g.id AND gs.left_date IS NULL) AS student_count
       FROM groups g JOIN courses c ON c.id = g.course_id
       WHERE g.teacher_id = ? ORDER BY g.status = 'finished', g.start_time, g.name COLLATE NOCASE`),
-    insert: db.prepare(`INSERT INTO teachers (full_name, phone, specialization, hired_date, bio, status, is_public)
-      VALUES (@fullName, @phone, @specialization, @hiredDate, @bio, @status, @isPublic)`),
+    insert: db.prepare(`INSERT INTO teachers (full_name, phone, specialization, experience, hired_date, bio, status, is_public)
+      VALUES (@fullName, @phone, @specialization, @experience, @hiredDate, @bio, @status, @isPublic)`),
     update: db.prepare(`UPDATE teachers SET full_name = @fullName, phone = @phone, specialization = @specialization,
-      hired_date = @hiredDate, bio = @bio, status = @status, is_public = @isPublic, updated_at = CURRENT_TIMESTAMP
+      experience = @experience, hired_date = @hiredDate, bio = @bio, status = @status, is_public = @isPublic, updated_at = CURRENT_TIMESTAMP
       WHERE id = @id`),
     activeGroups: db.prepare("SELECT COUNT(*) FROM groups WHERE teacher_id = ? AND status <> 'finished'").pluck(),
     remove: db.prepare('DELETE FROM teachers WHERE id = ?'),
     setPhoto: db.prepare('UPDATE teachers SET photo_path = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'),
-    published: db.prepare(`SELECT id, full_name, specialization, bio, photo_path FROM teachers
+    published: db.prepare(`SELECT id, full_name, specialization, experience, bio, photo_path FROM teachers
       WHERE status = 'active' AND is_public = 1 ORDER BY full_name COLLATE NOCASE`),
   }
 
@@ -134,6 +135,7 @@ export function createTeacherService({ db, uploads }) {
         id: t.id,
         fullName: t.full_name,
         specialization: t.specialization,
+        experience: t.experience,
         bio: t.bio,
         photoUrl: t.photo_path ?? null,
       })),

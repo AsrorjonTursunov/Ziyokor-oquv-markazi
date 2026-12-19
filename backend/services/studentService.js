@@ -54,7 +54,7 @@ export function allocatePayments(charges, totalPaid) {
 }
 
 /** Students (TZ §7) and the student profile. */
-export function createStudentService({ db, billing, enrollments, notifications }) {
+export function createStudentService({ db, billing, enrollments, notifications, uploads }) {
   const statements = {
     list: (sort) =>
       db.prepare(`SELECT s.*, ${balanceOf('s.id')} AS balance, ${CURRENT_GROUPS} AS groups_json
@@ -93,7 +93,7 @@ export function createStudentService({ db, billing, enrollments, notifications }
              c.name AS course_name, g.name AS group_name
       FROM charges ch JOIN courses c ON c.id = ch.course_id LEFT JOIN groups g ON g.id = ch.group_id
       WHERE ch.student_id = ?`),
-    results: db.prepare(`SELECT id, exam_name, exam_date, listening, reading, writing, speaking, overall, cefr_level, note, is_public
+    results: db.prepare(`SELECT id, exam_name, exam_date, listening, reading, writing, speaking, overall, cefr_level, note, is_public, certificate_path
       FROM results WHERE student_id = ? ORDER BY exam_date DESC, id DESC`),
     insert: db.prepare(`INSERT INTO students (full_name, phone, parent_name, parent_phone, birth_date, enrolled_date, notes)
       VALUES (@fullName, @phone, @parentName, @parentPhone, @birthDate, @enrolledDate, @notes)`),
@@ -105,6 +105,7 @@ export function createStudentService({ db, billing, enrollments, notifications }
     linkApplication: db.prepare(`UPDATE applications SET student_id = ?, status = 'accepted', updated_at = CURRENT_TIMESTAMP
       WHERE id = ?`),
     paymentCount: db.prepare('SELECT COUNT(*) FROM payments WHERE student_id = ?').pluck(),
+    certificates: db.prepare('SELECT certificate_path FROM results WHERE student_id = ? AND certificate_path IS NOT NULL').pluck(),
     dropCharges: db.prepare('DELETE FROM charges WHERE student_id = ?'),
     remove: db.prepare('DELETE FROM students WHERE id = ?'),
   }
@@ -203,9 +204,21 @@ export function createStudentService({ db, billing, enrollments, notifications }
         cefrLevel: r.cefr_level,
         note: r.note,
         isPublic: r.is_public === 1,
+        certificateUrl: r.certificate_path ?? null,
       })),
     }
   }
+
+  const removeRow = db.transaction((id) => {
+    requireStudent(id)
+    if (statements.paymentCount.get(id) > 0) {
+      throw conflict('O‘quvchining to‘lovlar tarixi bor. O‘chirish o‘rniga uni “Nofaol” holatiga o‘tkazing.', { code: 'HAS_PAYMENTS' })
+    }
+    const certificates = statements.certificates.all(id)
+    statements.dropCharges.run(id)
+    statements.remove.run(id)
+    return certificates
+  })
 
   return {
     list(query) {
@@ -263,13 +276,10 @@ export function createStudentService({ db, billing, enrollments, notifications }
     }),
 
     /** Only for records without payment history; everyone else is made inactive instead. */
-    remove: db.transaction((id) => {
-      requireStudent(id)
-      if (statements.paymentCount.get(id) > 0) {
-        throw conflict('O‘quvchining to‘lovlar tarixi bor. O‘chirish o‘rniga uni “Nofaol” holatiga o‘tkazing.', { code: 'HAS_PAYMENTS' })
-      }
-      statements.dropCharges.run(id)
-      statements.remove.run(id)
-    }),
+    remove(id) {
+      // Their results go with them (ON DELETE CASCADE); certificate files are removed after the commit.
+      const certificates = removeRow(id)
+      for (const file of certificates) uploads?.remove(file)
+    },
   }
 }

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import PublicLayout from './layouts/PublicLayout.jsx'
 import Home from './pages/Home.jsx'
+import CourseDetail from './pages/CourseDetail.jsx'
 import NotFound from './pages/NotFound.jsx'
 import PageLoader from './components/ui/PageLoader.jsx'
 
@@ -21,6 +22,7 @@ export default function App() {
       />
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/kurslar/:slug" element={<CourseDetail />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

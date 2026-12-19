@@ -11,6 +11,8 @@ export const teacherBody = z.object({
     .max(100, 'Ism familiya 100 belgidan oshmasin.'),
   phone: optionalPhone,
   specialization: text(150, 'Mutaxassislik 150 belgidan oshmasin.'),
+  // Shown on the website as written, e.g. "8 yil" or "IELTS 8.0, 6 yillik tajriba".
+  experience: text(100, 'Tajriba 100 belgidan oshmasin.'),
   hiredDate: optionalIsoDate('Ishga qabul qilingan sanani to‘g‘ri kiriting.'),
   bio: text(2000, 'Ma’lumot 2000 belgidan oshmasin.'),
   status: z.enum(TEACHER_STATUSES, { error: 'Holatni tanlang.' }).default('active'),

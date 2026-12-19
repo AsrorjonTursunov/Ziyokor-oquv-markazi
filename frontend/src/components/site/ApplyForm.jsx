@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { CircleAlert, CircleCheck, LoaderCircle, Send } from 'lucide-react'
 import { sendApplication } from '../../services/api.js'
+import { CONSULTATION } from '../../utils/site.js'
 
 const PREFIX = '+998 '
 const blank = { name: '', phone: PREFIX, note: '' }
@@ -90,7 +91,9 @@ export function ApplyForm({ courses, course, onCourseChange }) {
   if (state.status === 'ok') {
     return (
       <div className="apply-card apply-done" role="status">
-        <CircleCheck size={44} aria-hidden="true" />
+        <span className="apply-done__icon" aria-hidden="true">
+          <CircleCheck size={44} />
+        </span>
         <h3>Rahmat!</h3>
         <p>{state.message} Tez orada siz bilan bog‘lanamiz.</p>
         <button type="button" className="btn btn--green" onClick={() => setState({ status: 'idle', message: '' })}>
@@ -145,6 +148,7 @@ export function ApplyForm({ courses, course, onCourseChange }) {
               {c.name}
             </option>
           ))}
+          <option value={CONSULTATION}>Bepul konsultatsiya</option>
           <option value="Boshqa">Boshqa / hali aniq emas</option>
         </select>
         {error('course')}

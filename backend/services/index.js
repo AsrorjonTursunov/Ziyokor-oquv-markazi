@@ -27,7 +27,7 @@ export function createServices({ db, config, clock, log }) {
   const uploads = createUploadService({ dir: config.uploadDir, log })
   const settings = createSettingsService({ db })
   const teachers = createTeacherService({ db, uploads })
-  const results = createResultService({ db, clock })
+  const results = createResultService({ db, clock, uploads })
   const testimonials = createTestimonialService({ db })
   const reports = createReportService({ db, clock, billing })
   return {
@@ -42,7 +42,7 @@ export function createServices({ db, config, clock, log }) {
     courses: createCourseService({ db }),
     teachers,
     groups: createGroupService({ db, enrollments, billing }),
-    students: createStudentService({ db, billing, enrollments, notifications }),
+    students: createStudentService({ db, billing, enrollments, notifications, uploads }),
     attendance: createAttendanceService({ db, clock }),
     payments: createPaymentService({ db, clock, billing }),
     uploads,

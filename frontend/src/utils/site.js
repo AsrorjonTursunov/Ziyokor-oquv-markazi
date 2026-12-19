@@ -1,12 +1,13 @@
 // Turns the published content from /api/public/site into what the website shows.
 // Nothing here invents content: empty fields stay empty and their blocks are hidden.
 import * as fallback from '../data/content.js'
-import { formatPeriod } from './format.js'
+import { formatMoney, formatPeriod } from './format.js'
+import { WEEKDAYS } from './labels.js'
 
 /** Used until the API answers, or if it cannot be reached: the static stage-1 content. */
 export const FALLBACK_SITE = {
-  center: { name: 'ZIYOKOR', ...fallback.center, about: '', logoUrl: null, photoUrl: null },
-  courses: fallback.courses.map((c) => ({ name: c.name, description: c.text })),
+  center: { name: 'ZIYOKOR', ...fallback.center, about: '', approach: '', mission: '', mapQuery: '', logoUrl: null, photoUrl: null },
+  courses: fallback.courses.map((c) => ({ name: c.name, description: c.text, monthlyPrice: 0, durationMonths: null, teachers: [], schedule: [] })),
   teachers: [],
   results: [],
   testimonials: [],
@@ -18,9 +19,9 @@ export const DEFAULT_ABOUT = 'Ziyokor — ilm olib, o‘zgarishni istaganlar uch
 /** "ZIYOKOR" → "ZIYOKOR o‘quv markazi"; a name that already says "markaz" is kept as it is. */
 export const centerTitle = (name) => (/markaz/i.test(name) ? name : `${name} o‘quv markazi`)
 
-/** About text split into paragraphs (blank lines in the admin's text). */
+/** Text split into paragraphs (blank lines in the admin's text). */
 export const paragraphs = (text) =>
-  (text || DEFAULT_ABOUT)
+  (text || '')
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
@@ -48,6 +49,48 @@ export const resultSkills = (result) =>
 /** '2026-12-18' → "Dekabr 2026" */
 export const examMonth = (isoDate) => (isoDate ? formatPeriod(isoDate.slice(0, 7)) : '')
 
+// ── Courses ──────────────────────────────────────────────────────────────────
+
+/** "Ingliz tili (CEFR)" → "ingliz-tili-cefr" (Uzbek apostrophes dropped: o‘ → o). */
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[‘’ʻʼ'`]/g, '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+}
+
+/** The course page address, e.g. /kurslar/3-ingliz-tili-cefr; null for the offline list (no ids). */
+export function courseHref(course) {
+  if (!course?.id) return null
+  const slug = slugify(course.name)
+  return `/kurslar/${course.id}${slug ? `-${slug}` : ''}`
+}
+
+/** "3-ingliz-tili" → 3; anything without a leading id → null. */
+export function courseIdFromSlug(slug) {
+  const match = /^(\d+)(?:-|$)/.exec(slug ?? '')
+  return match ? Number(match[1]) : null
+}
+
+/** 450000 → "450 000 so‘m"; no price (0) → '' so the line is hidden. */
+export const priceText = (amount) => (amount > 0 ? formatMoney(amount) : '')
+
+/** One lesson time of a course: { short: 'Du, Ch, Ju', full: 'Dushanba, Chorshanba, Juma', time: '14:00–15:30' } */
+export function lessonTime({ days, startTime, endTime }) {
+  const names = days.map((d) => WEEKDAYS.find((w) => w.value === d)).filter(Boolean)
+  return {
+    short: names.map((w) => w.short).join(', '),
+    full: names.map((w) => w.label).join(', '),
+    time: `${startTime}–${endTime}`,
+  }
+}
+
+// ── Contacts ─────────────────────────────────────────────────────────────────
+
 /** "@ziyokor" → https://t.me/ziyokor; full https links are kept as they are. */
 export function socialHref(value, base) {
   if (!value) return null
@@ -60,8 +103,14 @@ export function formatPhone(phone) {
   return m ? `+998 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : phone
 }
 
-/** Opens the address in a map (a link only: no third-party map is embedded in the page). */
-export const mapHref = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+/** Where the map points: the admin's coordinates or place name, otherwise the address. */
+export const mapPlace = (center) => (center.mapQuery || center.address || '').trim()
+
+/** Opens the place in Google Maps (a new tab). */
+export const mapHref = (place) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
+
+/** The embedded map (allowed by the site's Content Security Policy: frame-src www.google.com). */
+export const mapEmbedSrc = (place) => `https://www.google.com/maps?q=${encodeURIComponent(place)}&z=16&hl=uz&output=embed`
 
 /** Contact details the admin has filled in; `any` is false when there is nothing to show. */
 export function contactInfo(center) {
@@ -73,8 +122,9 @@ export function contactInfo(center) {
 }
 
 /**
- * Sections in page order, for the menu. Sections with no published content are
- * left out (and not rendered), so the site never shows "coming soon" blocks.
+ * Sections of the home page in order. Sections with no published content are left
+ * out (and not rendered), so the site never shows "coming soon" blocks. `menu: false`
+ * keeps a section out of the header menu (it stays in the footer).
  */
 export function siteSections(site) {
   return [
@@ -82,7 +132,11 @@ export function siteSections(site) {
     { id: 'kurslar', label: 'Kurslar', show: true },
     { id: 'oqituvchilar', label: 'O‘qituvchilar', show: site.teachers.length > 0 },
     { id: 'natijalar', label: 'Natijalar', show: site.results.length > 0 },
+    { id: 'afzalliklar', label: 'Nega aynan biz', show: true, menu: false },
     { id: 'fikrlar', label: 'Fikrlar', show: site.testimonials.length > 0, menu: false },
     { id: 'aloqa', label: 'Aloqa', show: true },
   ].filter((s) => s.show)
 }
+
+/** The option in the application form for the hero's "Bepul konsultatsiya" button. */
+export const CONSULTATION = 'Bepul konsultatsiya'

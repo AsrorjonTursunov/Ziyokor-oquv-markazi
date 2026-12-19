@@ -79,7 +79,11 @@ export const paymentsApi = {
   cancel: (id, reason) => data(http.post(`/admin/payments/${id}/cancel`, { reason })),
 }
 
-export const resultsApi = crud('/admin/results')
+export const resultsApi = {
+  ...crud('/admin/results'),
+  uploadCertificate: (id, image) => data(http.post(`/admin/results/${id}/certificate`, { image }, { timeout: 30000 })),
+  removeCertificate: (id) => data(http.delete(`/admin/results/${id}/certificate`)),
+}
 
 export const testimonialsApi = {
   list: (config) => data(http.get('/admin/testimonials', config)).then((d) => d.items),

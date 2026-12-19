@@ -1,14 +1,20 @@
 import { ChevronDown } from 'lucide-react'
+import { reveal } from '../../hooks/useReveal.js'
 
-/** A page section with the shared heading: gold eyebrow, serif title and an optional lead. */
-export function Section({ id, eyebrow, title, lead, tone = 'light', className = '', children }) {
+/**
+ * A page section with the shared heading: gold eyebrow, serif title and an optional
+ * lead. `head="split"` puts the lead beside the title on wide screens.
+ */
+export function Section({ id, eyebrow, title, lead, tone = 'light', head = 'stack', className = '', children }) {
   const headingId = `${id}-title`
   return (
     <section id={id} className={`sec sec--${tone} ${className}`.trim()} aria-labelledby={headingId}>
       <div className="wrap">
-        <header className="sec__head">
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h2 id={headingId}>{title}</h2>
+        <header className={`sec__head sec__head--${head}`} {...reveal()}>
+          <div>
+            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+            <h2 id={headingId}>{title}</h2>
+          </div>
           {lead && <p className="sec__lead">{lead}</p>}
         </header>
         {children}

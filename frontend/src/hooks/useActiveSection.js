@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 
 /**
  * The id of the page section currently under the sticky header, for marking the
- * matching menu link. Sections are found by id; missing ones are ignored.
+ * matching menu link. Sections are found by id; missing ones are ignored. With
+ * `enabled` false (another page) nothing is marked.
  */
-export function useActiveSection(ids) {
+export function useActiveSection(ids, enabled = true) {
   const [active, setActive] = useState('')
   const key = ids.join(',')
 
   useEffect(() => {
+    if (!enabled) return undefined
     const sections = key
       .split(',')
       .map((id) => document.getElementById(id))
@@ -25,7 +27,7 @@ export function useActiveSection(ids) {
     )
     sections.forEach((s) => observer.observe(s))
     return () => observer.disconnect()
-  }, [key])
+  }, [key, enabled])
 
-  return active
+  return enabled ? active : ''
 }

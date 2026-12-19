@@ -17,7 +17,7 @@ import FormModal from '../../components/admin/forms/FormModal.jsx'
 import { formatDateTime } from '../../utils/format.js'
 
 const DEFAULTS = { tab: 'center' }
-const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'hours', 'email', 'telegram', 'instagram', 'about']
+const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'mapQuery', 'hours', 'email', 'telegram', 'instagram', 'about', 'approach', 'mission']
 const BREADCRUMBS = [{ label: 'Boshqaruv', to: '/admin/dashboard' }, { label: 'Sozlamalar' }]
 const TABS = [
   { value: 'center', label: 'Markaz' },
@@ -133,6 +133,13 @@ function CenterTab({ center, onChange }) {
           <Field label="Mo‘ljal" error={errors.landmark}>
             <Input {...form.field('landmark')} maxLength={200} />
           </Field>
+          <Field
+            label="Xaritadagi joy"
+            error={errors.mapQuery}
+            hint="Ixtiyoriy. Google xaritadan nuqta koordinatasi (masalan: 41.311081, 69.240562). Bo‘sh qolsa, xarita manzil bo‘yicha ochiladi."
+          >
+            <Input {...form.field('mapQuery')} maxLength={200} autoComplete="off" />
+          </Field>
           <Field label="Email" error={errors.email}>
             <Input {...form.field('email')} type="email" maxLength={100} />
           </Field>
@@ -143,9 +150,17 @@ function CenterTab({ center, onChange }) {
             <Input {...form.field('instagram')} maxLength={200} />
           </Field>
         </div>
-        <Field label="Markaz haqida" error={errors.about} hint="Saytdagi “Markaz haqida” bo‘limi matni.">
+        <Field label="Markaz haqida" error={errors.about} hint="Saytdagi “Biz haqimizda” bo‘limining asosiy matni. Xatboshilarni bo‘sh qator bilan ajrating.">
           <Textarea {...form.field('about')} rows={4} maxLength={2000} />
         </Field>
+        <div className="ui-form-grid">
+          <Field label="Ta’lim yondashuvi" error={errors.approach} hint="Darslar qanday o‘tiladi. Bo‘sh qolsa, saytda ko‘rsatilmaydi.">
+            <Textarea {...form.field('approach')} rows={4} maxLength={1500} />
+          </Field>
+          <Field label="Maqsad va qadriyatlar" error={errors.mission} hint="Markazning maqsadi va qadriyatlari. Bo‘sh qolsa, saytda ko‘rsatilmaydi.">
+            <Textarea {...form.field('mission')} rows={4} maxLength={1500} />
+          </Field>
+        </div>
         <div className="settings-actions">
           <Button type="submit" icon={Save} loading={form.submitting}>Saqlash</Button>
         </div>

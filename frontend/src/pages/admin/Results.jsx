@@ -115,7 +115,7 @@ export default function Results() {
                   render: (r) => (
                     <>
                       <Link className="ui-link" to={`/admin/students/${r.studentId}`} onClick={(e) => e.stopPropagation()}>{r.studentName}</Link>
-                      <span className="ui-sub">{r.examName || 'Imtihon'} · {formatDate(r.examDate)}</span>
+                      <span className="ui-sub">{r.examName || 'Imtihon'} · {formatDate(r.examDate)}{r.certificateUrl ? ' · sertifikat bor' : ''}</span>
                     </>
                   ),
                 },
@@ -141,7 +141,7 @@ export default function Results() {
         )}
       </Card>
 
-      {modal && <ResultFormModal result={modal.result} onClose={() => setModal(null)} onSaved={saved} />}
+      {modal && <ResultFormModal result={modal.result} onClose={() => setModal(null)} onSaved={saved} onChanged={() => reload({ silent: true })} />}
     </>
   )
 }
