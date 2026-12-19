@@ -2,6 +2,8 @@
 // Nothing is pre-filled: contact details stay empty until the admin enters them.
 
 const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'hours', 'email', 'telegram', 'instagram', 'about']
+/** Uploaded centre images: the logo, and a photo of the building or interior for the website. */
+export const CENTER_IMAGES = Object.freeze({ logo: 'logoUrl', photo: 'photoUrl' })
 export const SYSTEM_DEFAULTS = Object.freeze({ dueDay: 10, reminderDaysBefore: 3, showStats: true })
 
 const intSetting = (raw, fallback, min, max) => {
@@ -21,7 +23,7 @@ export function createSettingsService({ db }) {
     const center = Object.fromEntries(CENTER_FIELDS.map((f) => [f, values[`center.${f}`] ?? '']))
     // The brand name from TZ §1 until the admin sets another one.
     center.name = center.name || 'ZIYOKOR'
-    center.logoUrl = values['center.logo'] || null
+    for (const [key, field] of Object.entries(CENTER_IMAGES)) center[field] = values[`center.${key}`] || null
     return center
   }
   const toSystem = (values) => ({
@@ -56,10 +58,11 @@ export function createSettingsService({ db }) {
       return toSystem(read())
     },
 
-    /** Stores the logo path and returns the previous one (for deleting the old file). */
-    setLogo(publicPath) {
-      const previous = read()['center.logo'] || null
-      save([['center.logo', publicPath ?? '']])
+    /** Stores an image path ('logo' or 'photo') and returns the previous one (for deleting the old file). */
+    setImage(key, publicPath) {
+      if (!(key in CENTER_IMAGES)) throw new Error(`Unknown centre image: ${key}`)
+      const previous = read()[`center.${key}`] || null
+      save([[`center.${key}`, publicPath ?? '']])
       return previous
     },
   }

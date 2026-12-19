@@ -1,24 +1,41 @@
-import ListSection from '../components/ListSection.jsx'
-import ApplyForm from '../components/ApplyForm.jsx'
+import { useState } from 'react'
 import { useSite } from '../context/SiteContext.jsx'
-import { courseItems, resultItems, reviewItems, statItems, teacherItems } from '../utils/site.js'
+import { contactInfo } from '../utils/site.js'
+import { Hero } from '../components/site/Hero.jsx'
+import { About } from '../components/site/About.jsx'
+import { Courses } from '../components/site/Courses.jsx'
+import { Teachers } from '../components/site/Teachers.jsx'
+import { Results } from '../components/site/Results.jsx'
+import { Reviews } from '../components/site/Reviews.jsx'
+import { Apply } from '../components/site/Apply.jsx'
+import { Contact } from '../components/site/Contact.jsx'
 
-const ABOUT = 'Ziyokor — ilm olib, o‘zgarishni istaganlar uchun o‘quv markazi.'
-
+/**
+ * The home page: every block reads published content from the admin panel.
+ * Blocks without content (teachers, results, reviews, contacts) are not shown.
+ */
 export default function Home() {
-  const { site } = useSite()
-  return <main>
-    <div className="hero">
-      <h1><span>ILM OL.</span><span>O‘ZGAR.</span><span>O‘ZGARTIR.</span></h1>
-      <p>Kelajagingiz sari ishonchli qadamni Ziyokor bilan boshlang.</p>
-      <div className="actions"><a className="btn" href="#ariza">Ariza topshirish</a><a className="btn ghost" href="#kurslar">Kurslarni ko‘rish</a></div>
-    </div>
-    <section id="haqida"><h2>Markaz haqida</h2><p className="about">{site.center.about || ABOUT}</p></section>
-    <ListSection title="Markaz raqamlarda" items={statItems(site.stats)} className="stats" />
-    <ListSection id="kurslar" title="Kurslar" items={courseItems(site.courses)} empty="Kurslar ro‘yxati tez orada qo‘shiladi." />
-    <ListSection id="oqituvchilar" title="O‘qituvchilar" items={teacherItems(site.teachers)} empty="Ma’lumot tez orada qo‘shiladi." />
-    <ListSection id="natijalar" title="O‘quvchilar va CEFR natijalari" items={resultItems(site.results)} empty="Natijalar tez orada e’lon qilinadi." />
-    <ListSection title="Ota-onalar fikrlari" items={reviewItems(site.testimonials)} />
-    <section id="ariza" className="wood"><h2>Ariza topshirish</h2><ApplyForm /></section>
-  </main>
+  const { site, status } = useSite()
+  const { center, courses, teachers, results, testimonials, stats } = site
+  // The course chosen on a card, shown in the application form.
+  const [course, setCourse] = useState('')
+
+  const chooseCourse = (name) => {
+    setCourse(name)
+    document.getElementById('ariza')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.setTimeout(() => document.getElementById('apply-name')?.focus({ preventScroll: true }), 400)
+  }
+
+  return (
+    <>
+      <Hero center={center} />
+      <About center={center} stats={stats} />
+      <Courses courses={courses} loading={status === 'loading'} onChoose={chooseCourse} />
+      {teachers.length > 0 && <Teachers teachers={teachers} />}
+      {results.length > 0 && <Results results={results} />}
+      {testimonials.length > 0 && <Reviews testimonials={testimonials} />}
+      <Apply courses={courses} course={course} onCourseChange={setCourse} phone={center.phone} />
+      {contactInfo(center).any && <Contact center={center} />}
+    </>
+  )
 }

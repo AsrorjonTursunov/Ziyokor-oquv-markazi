@@ -37,7 +37,7 @@ test('phase 5 endpoints require a logged-in admin; the website content does not'
   const anonymous = ctx.agent()
   for (const [method, url] of [
     ['get', '/api/admin/results'], ['post', '/api/admin/results'], ['get', '/api/admin/settings'], ['put', '/api/admin/settings/center'],
-    ['post', '/api/admin/settings/logo'], ['get', '/api/admin/profile'], ['post', '/api/admin/profile/password'], ['get', '/api/admin/testimonials'],
+    ['post', '/api/admin/settings/logo'], ['post', '/api/admin/settings/photo'], ['delete', '/api/admin/settings/photo'], ['get', '/api/admin/profile'], ['post', '/api/admin/profile/password'], ['get', '/api/admin/testimonials'],
     ['post', '/api/admin/teachers/1/photo'],
   ]) {
     await anonymous[method](url).send({}).expect(401)
@@ -101,6 +101,7 @@ test('settings: nothing invented by default, validation, system settings', async
   assert.equal(initial.center.phone, '')
   assert.equal(initial.center.address, '')
   assert.equal(initial.center.logoUrl, null)
+  assert.equal(initial.center.photoUrl, null)
   assert.deepEqual(initial.system, { dueDay: 10, reminderDaysBefore: 3, showStats: true })
 
   const bad = await agent.put('/api/admin/settings/center').send({ name: 'Z', phone: '12345', email: 'yo‘q', telegram: 'javascript:alert(1)' }).expect(400)
@@ -145,6 +146,18 @@ test('logo and teacher photos: real images only, old files removed, served with 
   assert.notEqual(second.center.logoUrl, first.center.logoUrl)
   assert.deepEqual(files(), [path.basename(second.center.logoUrl)], 'old logo deleted')
   await agent.delete('/api/admin/settings/logo').expect(200)
+  assert.deepEqual(files(), [])
+
+  // Centre photo for the website: same checks, its own file, public on the site.
+  assert.ok((await agent.post('/api/admin/settings/photo').send({ image: fake }).expect(400)).body.fields.image)
+  const { body: photo } = await agent.post('/api/admin/settings/photo').send({ image: PNG }).expect(200)
+  assert.match(photo.center.photoUrl, /^\/uploads\/photo-[0-9a-f]{18}\.png$/)
+  assert.equal(photo.center.logoUrl, null)
+  assert.equal((await agent.get('/api/public/site').expect(200)).body.center.photoUrl, photo.center.photoUrl)
+  const { body: photo2 } = await agent.post('/api/admin/settings/photo').send({ image: PNG }).expect(200)
+  assert.deepEqual(files(), [path.basename(photo2.center.photoUrl)], 'old photo deleted')
+  const { body: noPhoto } = await agent.delete('/api/admin/settings/photo').expect(200)
+  assert.equal(noPhoto.center.photoUrl, null)
   assert.deepEqual(files(), [])
 
   // Teacher photo: shown on the website only for public, active teachers.

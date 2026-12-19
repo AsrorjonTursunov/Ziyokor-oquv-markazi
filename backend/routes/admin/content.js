@@ -6,6 +6,7 @@ import {
   centerSettingsBody, imageBody, passwordChangeBody, profileBody, systemSettingsBody, testimonialBody,
 } from '../../validators/settings.js'
 import { toPublicAdmin } from '../../services/authService.js'
+import { CENTER_IMAGES } from '../../services/settingsService.js'
 import { crudRouter } from './crud.js'
 
 // Exam results (TZ §14), settings and admin profile (TZ §17), website reviews (TZ §4).
@@ -32,22 +33,25 @@ export function settingsRoutes({ services }) {
   router.get('/', (req, res) => res.json(settings.get()))
   router.put('/center', validate(centerSettingsBody), (req, res) => res.json({ center: settings.updateCenter(req.valid.body) }))
   router.put('/system', validate(systemSettingsBody), (req, res) => res.json({ system: settings.updateSystem(req.valid.body) }))
-  router.post('/logo', validate(imageBody), (req, res) => {
-    const logo = uploads.saveImage(req.valid.body.image, 'logo')
-    let previous
-    try {
-      previous = settings.setLogo(logo)
-    } catch (error) {
-      uploads.remove(logo)
-      throw error
-    }
-    uploads.remove(previous)
-    res.json({ center: settings.center() })
-  })
-  router.delete('/logo', (req, res) => {
-    uploads.remove(settings.setLogo(null))
-    res.json({ center: settings.center() })
-  })
+  // POST/DELETE /logo and /photo: the new file is saved first, the old one removed after.
+  for (const key of Object.keys(CENTER_IMAGES)) {
+    router.post(`/${key}`, validate(imageBody), (req, res) => {
+      const file = uploads.saveImage(req.valid.body.image, key)
+      let previous
+      try {
+        previous = settings.setImage(key, file)
+      } catch (error) {
+        uploads.remove(file)
+        throw error
+      }
+      uploads.remove(previous)
+      res.json({ center: settings.center() })
+    })
+    router.delete(`/${key}`, (req, res) => {
+      uploads.remove(settings.setImage(key, null))
+      res.json({ center: settings.center() })
+    })
+  }
   return router
 }
 

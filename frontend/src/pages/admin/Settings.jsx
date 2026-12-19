@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Building2, Eye, EyeOff, KeyRound, MessageSquareQuote, Pencil, Plus, Save, Trash2 } from 'lucide-react'
+import { Building2, Eye, EyeOff, ImageIcon, KeyRound, MessageSquareQuote, Pencil, Plus, Save, Trash2 } from 'lucide-react'
 import { profileApi, settingsApi, testimonialsApi } from '../../services/adminApi.js'
 import { getErrorMessage } from '../../services/http.js'
 import { useApi } from '../../hooks/useApi.js'
@@ -93,6 +93,22 @@ function CenterTab({ center, onChange }) {
         onRemove={async () => {
           onChange(await settingsApi.removeLogo())
           toast.success('Logotip o‘chirildi.')
+        }}
+      />
+      <ImageField
+        label="Markaz surati"
+        hint="Bino yoki interyerning haqiqiy surati. Saytning bosh qismida ko‘rinadi; yuklanmasa, o‘rnida ZIYOKOR devori tasviri turadi."
+        shape="wide"
+        maxSize={1600}
+        value={center.photoUrl}
+        placeholder={ImageIcon}
+        onUpload={async (image) => {
+          onChange(await settingsApi.uploadPhoto(image))
+          toast.success('Markaz surati yangilandi. Saytda darhol ko‘rinadi.')
+        }}
+        onRemove={async () => {
+          onChange(await settingsApi.removePhoto())
+          toast.success('Markaz surati o‘chirildi.')
         }}
       />
       <form className="ui-form" onSubmit={submit} noValidate>

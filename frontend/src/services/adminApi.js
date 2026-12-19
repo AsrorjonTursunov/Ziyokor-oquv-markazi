@@ -94,6 +94,8 @@ export const settingsApi = {
   updateSystem: (body) => data(http.put('/admin/settings/system', body)).then((d) => d.system),
   uploadLogo: (image) => data(http.post('/admin/settings/logo', { image }, { timeout: 30000 })).then((d) => d.center),
   removeLogo: () => data(http.delete('/admin/settings/logo')).then((d) => d.center),
+  uploadPhoto: (image) => data(http.post('/admin/settings/photo', { image }, { timeout: 30000 })).then((d) => d.center),
+  removePhoto: () => data(http.delete('/admin/settings/photo')).then((d) => d.center),
 }
 
 export const profileApi = {

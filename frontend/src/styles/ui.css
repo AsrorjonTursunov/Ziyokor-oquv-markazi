@@ -344,6 +344,7 @@ button.ui-link:focus-visible { outline: none; border-radius: 3px; box-shadow: va
 .ui-image-field__preview--square { border-radius: var(--radius); }
 .ui-image-field__preview--round { border-radius: 50%; }
 .ui-image-field__preview--logo { width: 120px; border-radius: var(--radius); background: var(--white); }
+.ui-image-field__preview--wide { width: 132px; border-radius: var(--radius); }
 .ui-image-field__preview img { width: 100%; height: 100%; object-fit: cover; }
 .ui-image-field__preview--logo img { object-fit: contain; padding: 8px; }
 .ui-image-field__body { display: grid; gap: 4px; min-width: 0; font-size: 14px; }
