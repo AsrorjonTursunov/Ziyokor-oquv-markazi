@@ -160,6 +160,26 @@ test('settings: nothing invented by default, validation, system settings', async
   assert.equal(site.stats, null, 'statistics hidden')
 })
 
+test('settings: sayings shown after an application (one per line, none by default)', async (t) => {
+  const { agent } = await setup(t)
+  assert.equal((await agent.get('/api/admin/settings').expect(200)).body.center.wisdom, '', 'nothing invented: the website uses its own default')
+  assert.equal((await agent.get('/api/public/site').expect(200)).body.center.wisdom, '')
+
+  const base = { name: 'ZIYOKOR' }
+  const tooMany = Array.from({ length: 11 }, (_, i) => `Hikmat ${i + 1}`).join('\n')
+  assert.ok((await agent.put('/api/admin/settings/center').send({ ...base, wisdom: tooMany }).expect(400)).body.fields.wisdom, 'at most 10 sayings')
+  assert.ok((await agent.put('/api/admin/settings/center').send({ ...base, wisdom: 'a'.repeat(121) }).expect(400)).body.fields.wisdom, 'a saying of up to 120 characters')
+
+  const { body: saved } = await agent
+    .put('/api/admin/settings/center')
+    .send({ ...base, wisdom: '  O‘qigan inson xor bo‘lmaydi.  \r\n\n\n   Ilm — nur.\n  ' })
+    .expect(200)
+  assert.equal(saved.center.wisdom, 'O‘qigan inson xor bo‘lmaydi.\nIlm — nur.', 'trimmed, blank lines dropped')
+  assert.equal((await agent.get('/api/public/site').expect(200)).body.center.wisdom, 'O‘qigan inson xor bo‘lmaydi.\nIlm — nur.')
+
+  assert.equal((await agent.put('/api/admin/settings/center').send({ ...base, wisdom: '' }).expect(200)).body.center.wisdom, '', 'cleared again')
+})
+
 test('logo and teacher photos: real images only, old files removed, served with safe headers', async (t) => {
   const { agent, uploadDir } = await setup(t)
   const files = () => readdirSync(uploadDir).filter((f) => !f.startsWith('.'))

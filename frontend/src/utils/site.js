@@ -6,7 +6,7 @@ import { WEEKDAYS } from './labels.js'
 
 /** Used until the API answers, or if it cannot be reached: the static stage-1 content. */
 export const FALLBACK_SITE = {
-  center: { name: 'ZIYOKOR', ...fallback.center, about: '', approach: '', mission: '', mapQuery: '', logoUrl: null, photoUrl: null },
+  center: { name: 'ZIYOKOR', ...fallback.center, about: '', approach: '', mission: '', mapQuery: '', wisdom: '', logoUrl: null, photoUrl: null },
   courses: fallback.courses.map((c) => ({ name: c.name, description: c.text, monthlyPrice: 0, durationMonths: null, teachers: [], schedule: [] })),
   teachers: [],
   results: [],
@@ -15,6 +15,40 @@ export const FALLBACK_SITE = {
 }
 
 export const DEFAULT_ABOUT = 'Ziyokor — ilm olib, o‘zgarishni istaganlar uchun o‘quv markazi.'
+
+/** The saying shown after an application is sent, until the admin writes their own. */
+export const DEFAULT_WISDOM = 'O‘qigan inson xor bo‘lmaydi.'
+
+/** The admin's sayings (one per line), or the default one. */
+export function wisdomList(text) {
+  const lines = String(text ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+  return lines.length ? lines : [DEFAULT_WISDOM]
+}
+
+/** One saying from the list; `seed` is a number in [0, 1) picked when the form was sent. */
+export const pickWisdom = (text, seed) => {
+  const list = wisdomList(text)
+  return list[Math.min(list.length - 1, Math.floor(seed * list.length))]
+}
+
+/**
+ * Breaks a saying into lines of words that are about the same length, so it reads like
+ * lettering on a wall: "O‘qigan inson / xor bo‘lmaydi." Longer sayings get more lines.
+ */
+export function sayingLines(saying) {
+  const words = saying.split(/\s+/).filter(Boolean)
+  const width = saying.length <= 36 ? 16 : saying.length <= 70 ? 24 : 30
+  const count = Math.min(words.length, Math.max(1, Math.round(saying.length / width)))
+  const target = saying.length / count
+  const lines = [[]]
+  let pos = 0
+  for (const word of words) {
+    if (lines.at(-1).length && lines.length < count && pos + word.length / 2 > target * lines.length) lines.push([])
+    lines.at(-1).push(word)
+    pos += word.length + 1
+  }
+  return lines
+}
 
 /** "ZIYOKOR" → "ZIYOKOR o‘quv markazi"; a name that already says "markaz" is kept as it is. */
 export const centerTitle = (name) => (/markaz/i.test(name) ? name : `${name} o‘quv markazi`)

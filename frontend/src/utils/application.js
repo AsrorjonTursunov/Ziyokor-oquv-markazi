@@ -1,6 +1,8 @@
 // Shared by the website's application forms (the hero card and the main form). The rules
 // match the API (backend/validators/applications.js), so most mistakes are caught before sending.
 
+import { flushSync } from 'react-dom'
+
 export const PHONE_PREFIX = '+998 '
 
 /** Keeps the phone as "+998 90 123 45 67" while typing. */
@@ -35,3 +37,19 @@ export function sendErrorMessage(err) {
 
 /** Field errors the server sent back (e.g. { phone: '…' }). */
 export const serverFieldErrors = (err) => err.response?.data?.fields ?? {}
+
+/** "Aziza Karimova" → "Aziza", for the thank-you line. */
+export const firstName = (name) => name.trim().split(/\s+/)[0]
+
+/**
+ * Swaps the form for the thank-you with a soft cross-fade where the browser can
+ * (View Transitions), and at once where it cannot or motion is reduced.
+ */
+export function swapSoftly(update) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (reduce || typeof document.startViewTransition !== 'function') {
+    update()
+    return
+  }
+  document.startViewTransition(() => flushSync(update))
+}

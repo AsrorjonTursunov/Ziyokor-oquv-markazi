@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
-import { CircleAlert, CircleCheck, LoaderCircle, Send } from 'lucide-react'
+import { CircleAlert, LoaderCircle, Send } from 'lucide-react'
 import { sendApplication } from '../../services/api.js'
-import { PHONE_PREFIX, apiPhone, formatPhoneInput, nameError, phoneError, sendErrorMessage, serverFieldErrors } from '../../utils/application.js'
+import { PHONE_PREFIX, apiPhone, firstName, formatPhoneInput, nameError, phoneError, sendErrorMessage, serverFieldErrors, swapSoftly } from '../../utils/application.js'
 import { CONSULTATION } from '../../utils/site.js'
+import { ApplySuccess } from './ApplySuccess.jsx'
 
 const blank = { name: '', phone: PHONE_PREFIX, note: '' }
 const NOTE_MAX = 500
+const idle = { status: 'idle', message: '', name: '', seed: 0 }
 
 /** Same rules as the API (backend/validators/applications.js), checked before sending. */
 function validate(form, course) {
@@ -24,7 +26,7 @@ const ORDER = ['name', 'phone', 'course', 'note']
 export function ApplyForm({ courses, course, onCourseChange }) {
   const [form, setForm] = useState(blank)
   const [errors, setErrors] = useState({})
-  const [state, setState] = useState({ status: 'idle', message: '' })
+  const [state, setState] = useState(idle)
   const formRef = useRef(null)
 
   const focusFirst = (errs) => {
@@ -41,21 +43,24 @@ export function ApplyForm({ courses, course, onCourseChange }) {
     const errs = validate(form, course)
     setErrors(errs)
     if (Object.keys(errs).length) {
-      setState({ status: 'idle', message: '' })
+      setState(idle)
       focusFirst(errs)
       return
     }
-    setState({ status: 'busy', message: '' })
+    setState({ ...idle, status: 'busy' })
     try {
-      await sendApplication({ name: form.name.trim(), phone: apiPhone(form.phone), course, note: form.note.trim() })
-      setForm(blank)
-      onCourseChange('')
-      setState({ status: 'ok', message: 'Arizangiz qabul qilindi.' })
+      const name = form.name.trim()
+      await sendApplication({ name, phone: apiPhone(form.phone), course, note: form.note.trim() })
+      swapSoftly(() => {
+        setForm(blank)
+        onCourseChange('')
+        setState({ status: 'ok', message: '', name: firstName(name), seed: Math.random() })
+      })
     } catch (err) {
       const fields = serverFieldErrors(err)
       setErrors(fields)
       focusFirst(fields)
-      setState({ status: 'error', message: sendErrorMessage(err) })
+      setState({ ...idle, status: 'error', message: sendErrorMessage(err) })
     }
   }
 
@@ -74,16 +79,11 @@ export function ApplyForm({ courses, course, onCourseChange }) {
 
   if (state.status === 'ok') {
     return (
-      <div className="apply-card apply-done" role="status">
-        <span className="apply-done__icon" aria-hidden="true">
-          <CircleCheck size={44} />
-        </span>
-        <h3>Rahmat!</h3>
-        <p>{state.message} Tez orada siz bilan bog‘lanamiz.</p>
-        <button type="button" className="btn btn--green" onClick={() => setState({ status: 'idle', message: '' })}>
+      <ApplySuccess variant="form" name={state.name} seed={state.seed}>
+        <button type="button" className="btn btn--outline" onClick={() => swapSoftly(() => setState(idle))}>
           Yana ariza yuborish
         </button>
-      </div>
+      </ApplySuccess>
     )
   }
 

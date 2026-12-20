@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Check, CircleAlert, CircleCheck, LoaderCircle, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, CircleAlert, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { sendApplication } from '../../services/api.js'
-import { PHONE_PREFIX, apiPhone, formatPhoneInput, nameError, phoneError, sendErrorMessage, serverFieldErrors } from '../../utils/application.js'
+import { PHONE_PREFIX, apiPhone, firstName, formatPhoneInput, nameError, phoneError, sendErrorMessage, serverFieldErrors, swapSoftly } from '../../utils/application.js'
 import { CONSULTATION } from '../../utils/site.js'
+import { ApplySuccess } from './ApplySuccess.jsx'
 
 /** How many courses the card offers as quick choices; the main form lists them all. */
 const TOPICS = 5
 const blank = { name: '', phone: PHONE_PREFIX, course: '' }
+const idle = { status: 'idle', message: '', name: '', seed: 0 }
 
 function Topic({ value, label, checked, onPick }) {
   return (
@@ -29,7 +31,7 @@ function Topic({ value, label, checked, onPick }) {
 export function QuickApply({ courses, loading }) {
   const [form, setForm] = useState(blank)
   const [errors, setErrors] = useState({})
-  const [state, setState] = useState({ status: 'idle', message: '', firstName: '' })
+  const [state, setState] = useState(idle)
   const formRef = useRef(null)
   const topics = courses.slice(0, TOPICS)
 
@@ -55,8 +57,10 @@ export function QuickApply({ courses, loading }) {
     try {
       const name = form.name.trim()
       await sendApplication({ name, phone: apiPhone(form.phone), course: form.course || CONSULTATION, note: '' })
-      setForm(blank)
-      setState({ status: 'ok', message: '', firstName: name.split(/\s+/)[0] })
+      swapSoftly(() => {
+        setForm(blank)
+        setState({ status: 'ok', message: '', name: firstName(name), seed: Math.random() })
+      })
     } catch (err) {
       const fields = serverFieldErrors(err)
       setErrors(fields)
@@ -67,21 +71,14 @@ export function QuickApply({ courses, loading }) {
 
   if (state.status === 'ok') {
     return (
-      <div className="quick quick--done" role="status">
-        <span className="quick__done-icon" aria-hidden="true">
-          <CircleCheck size={40} />
-        </span>
-        <h2 className="quick__title">Rahmat, {state.firstName}!</h2>
-        <p className="quick__sub">Arizangiz qabul qilindi. Tez orada siz bilan bog‘lanamiz.</p>
-        <div className="quick__done-actions">
-          <Link className="btn btn--green" to="/#kurslar">
-            Kurslarni ko‘rish <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <button type="button" className="text-btn" onClick={() => setState({ status: 'idle', message: '', firstName: '' })}>
-            Yana ariza yuborish
-          </button>
-        </div>
-      </div>
+      <ApplySuccess variant="hero" name={state.name} seed={state.seed}>
+        <Link className="btn btn--gold" to="/#kurslar">
+          Kurslarni ko‘rish <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+        <button type="button" className="text-btn" onClick={() => swapSoftly(() => setState(idle))}>
+          Yana ariza yuborish
+        </button>
+      </ApplySuccess>
     )
   }
 

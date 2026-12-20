@@ -15,9 +15,10 @@ import {
 } from '../../components/ui/index.js'
 import FormModal from '../../components/admin/forms/FormModal.jsx'
 import { formatDateTime } from '../../utils/format.js'
+import { DEFAULT_WISDOM } from '../../utils/site.js'
 
 const DEFAULTS = { tab: 'center' }
-const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'mapQuery', 'hours', 'email', 'telegram', 'instagram', 'about', 'approach', 'mission']
+const CENTER_FIELDS = ['name', 'phone', 'phone2', 'address', 'landmark', 'mapQuery', 'hours', 'email', 'telegram', 'instagram', 'about', 'approach', 'mission', 'wisdom']
 const BREADCRUMBS = [{ label: 'Boshqaruv', to: '/admin/dashboard' }, { label: 'Sozlamalar' }]
 const TABS = [
   { value: 'center', label: 'Markaz' },
@@ -161,6 +162,13 @@ function CenterTab({ center, onChange }) {
             <Textarea {...form.field('mission')} rows={4} maxLength={1500} />
           </Field>
         </div>
+        <Field
+          label="Hikmatli so‘z"
+          error={errors.wisdom}
+          hint={`Ariza yuborilgach saytda oltin harflarda chiqadi. Har qatorga bitta hikmat yozing (ko‘pi bilan 10 ta, har biri 120 belgigacha): har safar biri tasodifiy tanlanadi. Bo‘sh qolsa: “${DEFAULT_WISDOM}”`}
+        >
+          <Textarea {...form.field('wisdom')} rows={3} maxLength={1300} placeholder={DEFAULT_WISDOM} />
+        </Field>
         <div className="settings-actions">
           <Button type="submit" icon={Save} loading={form.submitting}>Saqlash</Button>
         </div>

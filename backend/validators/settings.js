@@ -21,6 +21,16 @@ const socialLink = (label) =>
     .transform((v) => v ?? '')
     .refine((v) => v === '' || /^@[A-Za-z0-9._]{3,64}$/.test(v) || /^https:\/\/[^\s<>"']+$/.test(v), `${label}: @username yoki https:// bilan boshlanadigan havola kiriting.`)
 
+// Sayings shown on the website after an application is sent: one per line, a random one
+// each time. Stored without blank lines or extra spaces.
+const WISDOM_LINES = 10
+const WISDOM_LINE_MAX = 120
+const wisdom = text(1300, 'Matn juda uzun.')
+  .transform((v) => v.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+  .refine((lines) => lines.length <= WISDOM_LINES, `Ko‘pi bilan ${WISDOM_LINES} ta hikmat yozing.`)
+  .refine((lines) => lines.every((line) => line.length <= WISDOM_LINE_MAX), `Har bir hikmat ${WISDOM_LINE_MAX} belgidan oshmasin.`)
+  .transform((lines) => lines.join('\n'))
+
 export const centerSettingsBody = z.object({
   name: z.string({ error: 'Markaz nomini kiriting.' }).trim().min(2, 'Markaz nomini kiriting.').max(100, 'Nom 100 belgidan oshmasin.'),
   phone: optionalPhone,
@@ -36,6 +46,7 @@ export const centerSettingsBody = z.object({
   about: text(2000, 'Matn 2000 belgidan oshmasin.'),
   approach: text(1500, 'Matn 1500 belgidan oshmasin.'),
   mission: text(1500, 'Matn 1500 belgidan oshmasin.'),
+  wisdom,
 })
 
 export const systemSettingsBody = z.object({
