@@ -21,6 +21,31 @@ const socialLink = (label) =>
     .transform((v) => v ?? '')
     .refine((v) => v === '' || /^@[A-Za-z0-9._]{3,64}$/.test(v) || /^https:\/\/[^\s<>"']+$/.test(v), `${label}: @username yoki https:// bilan boshlanadigan havola kiriting.`)
 
+// "Xaritadagi joy": coordinates or a place name. The admin may also paste what Google Maps
+// gives them — the "Embed a map" code or a link with the point in it — and only the point
+// "lat, lng" is kept. Short links (maps.app.goo.gl) carry no point and are refused.
+const NUM = String.raw`(-?\d{1,3}(?:\.\d+)?)`
+const POINT_PATTERNS = [
+  [new RegExp(`!3d${NUM}`), new RegExp(`!2d${NUM}`)], // embed code: !2d<lng>!3d<lat>
+  [new RegExp(`@${NUM},${NUM}`)], // maps/place/…/@lat,lng,17z
+  [new RegExp(`[?&](?:q|query|ll)=${NUM}(?:,|%2C)\\s*${NUM}`, 'i')], // ?q=lat,lng
+]
+export function mapPoint(value) {
+  for (const [first, second] of POINT_PATTERNS) {
+    const a = first.exec(value)
+    const b = second?.exec(value)
+    if (!a || (second && !b)) continue
+    const [lat, lng] = (second ? [a[1], b[1]] : [a[1], a[2]]).map(Number)
+    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+  }
+  return null
+}
+const MAP_HELP = 'Bu matndan joyni aniqlab bo‘lmadi. Google xaritada “Ulashish → Xaritani joylashtirish” kodini yoki nuqta koordinatasini (masalan: 40.542545, 71.060149) qo‘ying.'
+const mapQuery = text(3000, 'Matn juda uzun.')
+  .transform((v) => mapPoint(v) ?? v)
+  .refine((v) => !/[<>]|^https?:\/\/|^www\./i.test(v), MAP_HELP)
+  .refine((v) => v.length <= 200, 'Xaritadagi joy 200 belgidan oshmasin.')
+
 // Sayings shown on the website after an application is sent: one per line, a random one
 // each time. Stored without blank lines or extra spaces.
 const WISDOM_LINES = 10
@@ -38,7 +63,7 @@ export const centerSettingsBody = z.object({
   address: text(300, 'Manzil 300 belgidan oshmasin.'),
   landmark: text(200, 'Mo‘ljal 200 belgidan oshmasin.'),
   // Coordinates ("41.311, 69.279") or a place name for the map on the website; empty → the address is used.
-  mapQuery: text(200, 'Xaritadagi joy 200 belgidan oshmasin.'),
+  mapQuery,
   hours: text(200, 'Ish vaqti 200 belgidan oshmasin.'),
   email: optionalEmail,
   telegram: socialLink('Telegram'),

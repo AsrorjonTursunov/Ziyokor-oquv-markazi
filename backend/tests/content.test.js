@@ -160,6 +160,22 @@ test('settings: nothing invented by default, validation, system settings', async
   assert.equal(site.stats, null, 'statistics hidden')
 })
 
+test('settings: the map place accepts Google\'s embed code or a link and keeps only the point', async (t) => {
+  const { agent } = await setup(t)
+  const save = (mapQuery) => agent.put('/api/admin/settings/center').send({ name: 'ZIYOKOR', mapQuery })
+  const embed =
+    '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1704.3393660718714!2d71.06014899386999!3d40.54254486089779!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38bae45a7504cebd%3A0x53727a6bde86150!2sG3V6%2B6Q6%2C%20Uchkupryuk!5e0!3m2!1suz!2s!4v1797842113951!5m2!1suz!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+  assert.equal((await save(embed).expect(200)).body.center.mapQuery, '40.542545, 71.060149', 'embed code → its point')
+  assert.equal((await agent.get('/api/public/site').expect(200)).body.center.mapQuery, '40.542545, 71.060149')
+  assert.equal((await save('https://www.google.com/maps/place/Markaz/@40.5425449,71.060149,17z/data=!3m1').expect(200)).body.center.mapQuery, '40.542545, 71.060149', 'place link → its point')
+  assert.equal((await save('https://www.google.com/maps/search/?api=1&query=40.5425%2C71.0601').expect(200)).body.center.mapQuery, '40.542500, 71.060100', 'search link → its point')
+  for (const bad of ['https://maps.app.goo.gl/AbCdEf123', '<iframe src="https://example.com"></iframe>', 'x'.repeat(201)]) {
+    assert.ok((await save(bad).expect(400)).body.fields.mapQuery, bad.slice(0, 40))
+  }
+  assert.equal((await save('Uchko‘prik, Farg‘ona viloyati').expect(200)).body.center.mapQuery, 'Uchko‘prik, Farg‘ona viloyati', 'a place name stays as written')
+  assert.equal((await save('40.542545, 71.060149').expect(200)).body.center.mapQuery, '40.542545, 71.060149', 'coordinates stay as written')
+})
+
 test('settings: sayings shown after an application (one per line, none by default)', async (t) => {
   const { agent } = await setup(t)
   assert.equal((await agent.get('/api/admin/settings').expect(200)).body.center.wisdom, '', 'nothing invented: the website uses its own default')

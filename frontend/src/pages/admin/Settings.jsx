@@ -137,9 +137,9 @@ function CenterTab({ center, onChange }) {
           <Field
             label="Xaritadagi joy"
             error={errors.mapQuery}
-            hint="Ixtiyoriy. Google xaritadan nuqta koordinatasi (masalan: 41.311081, 69.240562). Bo‘sh qolsa, xarita manzil bo‘yicha ochiladi."
+            hint="Ixtiyoriy. Google xaritada “Ulashish → Xaritani joylashtirish” kodini yoki havolani shu yerga qo‘ying: joy o‘zi aniqlanadi. Koordinata ham bo‘ladi (masalan: 40.542545, 71.060149). Bo‘sh qolsa, xarita manzil bo‘yicha ochiladi."
           >
-            <Input {...form.field('mapQuery')} maxLength={200} autoComplete="off" />
+            <Input {...form.field('mapQuery')} maxLength={3000} autoComplete="off" />
           </Field>
           <Field label="Email" error={errors.email}>
             <Input {...form.field('email')} type="email" maxLength={100} />
